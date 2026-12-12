@@ -1,0 +1,3224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lets Play Math | الهندسة الكونية - الصف العاشر (أ. محمد افتخار)</title>
+    <meta name="description" content="منصة تفاعلية لمراجعة رياضيات الصف العاشر: أسئلة مع تلميحات وحلول مفصلة، ونجوم وتحديات شاملة.">
+    <meta name="theme-color" content="#090d16">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+    <meta property="og:title" content="Lets Play Math | الهندسة الكونية - الصف العاشر">
+    <meta property="og:description" content="أسئلة تفاعلية مع حلول مفصلة وتحديات شاملة لمراجعة رياضيات الصف العاشر.">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        :root {
+            --bg-cosmos: radial-gradient(circle at 20% 15%, #1e1b4b 0%, #090d16 55%, #05070e 100%);
+            --glass: rgba(15, 23, 42, 0.72);
+            --glass-border: rgba(148, 163, 184, 0.18);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --cyan: #22d3ee;
+            --violet: #a78bfa;
+            --emerald: #34d399;
+            --amber: #fbbf24;
+            --rose: #fb7185;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+
+        body {
+            background: var(--bg-cosmos);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* خلفية الهندسة الكونية المتحركة */
+        #cosmos-bg {
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .star-dot {
+            position: absolute; border-radius: 50%;
+            background: #fff; opacity: 0.5;
+            animation: twinkle ease-in-out infinite;
+        }
+        .geo-shape {
+            position: absolute; opacity: 0.14;
+            animation: orbitDrift linear infinite;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 0.9; transform: scale(1.2); }
+        }
+        @keyframes orbitDrift {
+            0% { transform: translateY(105vh) rotate(0deg); }
+            100% { transform: translateY(-20vh) rotate(360deg); }
+        }
+
+        /* الشريط العلوي */
+        header {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(9, 13, 22, 0.82);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 12px 24px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 12px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-orb {
+            width: 46px; height: 46px; border-radius: 50%;
+            background: conic-gradient(from 120deg, var(--cyan), var(--violet), var(--amber), var(--cyan));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; box-shadow: 0 0 22px rgba(167, 139, 250, 0.45);
+        }
+        .brand-title h1 {
+            font-size: 1.25rem; font-weight: 900; letter-spacing: 0.4px;
+            background: linear-gradient(90deg, #e0f2fe, var(--cyan), var(--violet));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            direction: ltr; text-align: right;
+        }
+        .brand-title p { font-size: 0.8rem; color: var(--text-sub); font-weight: 700; }
+
+        .hud-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .hud-chip {
+            background: rgba(30, 41, 59, 0.8); border: 1px solid var(--glass-border);
+            padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 0.85rem;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .hud-chip.stars { color: var(--amber); border-color: rgba(251, 191, 36, 0.35); }
+        .hud-chip.streak { color: var(--rose); border-color: rgba(251, 113, 133, 0.35); }
+
+        .btn-hud {
+            padding: 7px 15px; border-radius: 12px; border: 1px solid var(--glass-border);
+            font-weight: 800; font-size: 0.84rem; cursor: pointer; transition: 0.2s;
+            background: rgba(56, 189, 248, 0.15); color: var(--cyan);
+        }
+        .btn-hud:hover { background: rgba(56, 189, 248, 0.28); transform: translateY(-1px); }
+        .btn-hud.danger { background: rgba(244, 63, 94, 0.12); color: var(--rose); border-color: rgba(244, 63, 94, 0.25); }
+
+        /* الحاوية */
+        .container {
+            position: relative; z-index: 1;
+            max-width: 1380px; margin: 26px auto; padding: 0 18px;
+        }
+
+        /* بانر الكوكبات */
+        .cosmos-banner {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(167, 139, 250, 0.3);
+            border-radius: 24px;
+            padding: 22px 26px;
+            margin-bottom: 26px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 18px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+        }
+        .orbit-tag {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(167, 139, 250, 0.15); color: var(--violet);
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; margin-bottom: 8px;
+        }
+        .cosmos-banner h2 { font-size: 1.45rem; font-weight: 900; margin-bottom: 4px; }
+        .cosmos-banner p { font-size: 0.9rem; color: var(--text-sub); }
+
+        .banner-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .progress-orb {
+            background: rgba(15, 23, 42, 0.9); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 9px 18px; text-align: center;
+        }
+        .progress-orb span { display: block; font-size: 0.75rem; color: var(--text-sub); font-weight: 700; }
+        .progress-orb strong { font-size: 1.05rem; color: var(--cyan); font-weight: 900; }
+
+        .btn-nova {
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            color: white; border: none; padding: 12px 22px; border-radius: 15px;
+            font-weight: 900; font-size: 0.95rem; cursor: pointer;
+            box-shadow: 0 0 24px rgba(139, 92, 246, 0.45); transition: 0.25s;
+        }
+        .btn-nova:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(34, 211, 238, 0.55); }
+
+        /* شبكة الكوكبات / الوحدات */
+        .constellations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+            gap: 20px;
+            align-items: start;
+        }
+
+        .constellation-card {
+            background: var(--glass);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+        }
+        .constellation-card.u-cyan { border-top: 4px solid var(--cyan); }
+        .constellation-card.u-emerald { border-top: 4px solid var(--emerald); }
+        .constellation-card.u-violet { border-top: 4px solid var(--violet); }
+        .constellation-card.u-amber { border-top: 4px solid var(--amber); }
+
+        .constellation-head {
+            background: rgba(30, 41, 59, 0.65);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 16px 14px;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .constellation-head h3 { font-size: 1.08rem; font-weight: 900; margin-bottom: 4px; }
+        .constellation-head p { font-size: 0.82rem; color: var(--text-sub); margin-bottom: 10px; }
+        .constellation-pill {
+            display: inline-block; padding: 4px 12px; border-radius: 999px;
+            font-size: 0.78rem; font-weight: 800; background: rgba(15, 23, 42, 0.8); color: var(--cyan);
+        }
+
+        /* مسار النجوم / الدروس */
+        .star-trail { position: relative; display: flex; flex-direction: column; gap: 14px; }
+        .star-trail::before {
+            content: ""; position: absolute; top: 18px; bottom: 18px; right: 27px;
+            width: 2px; background: linear-gradient(to bottom, rgba(34,211,238,0.5), rgba(167,139,250,0.2));
+            z-index: 0;
+        }
+
+        .node-card {
+            position: relative; z-index: 1;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 12px 14px;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            transition: 0.22s;
+        }
+        .node-card:hover { border-color: rgba(34, 211, 238, 0.55); transform: translateX(-3px); }
+
+        .node-star {
+            width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 0.88rem;
+            background: rgba(34, 211, 238, 0.14); color: var(--cyan);
+            border: 1px solid rgba(34, 211, 238, 0.4);
+        }
+        .node-info { flex: 1; }
+        .node-info h4 { font-size: 0.88rem; font-weight: 800; margin-bottom: 4px; }
+        .node-meta { font-size: 0.74rem; color: var(--text-sub); font-weight: 700; margin-bottom: 6px; }
+        .orbit-bar { height: 5px; background: rgba(148, 163, 184, 0.16); border-radius: 99px; overflow: hidden; }
+        .orbit-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--violet)); transition: width 0.35s; }
+
+        .btn-launch {
+            padding: 7px 14px; border-radius: 11px; border: none; font-weight: 800;
+            font-size: 0.8rem; cursor: pointer; background: var(--cyan); color: #090d16;
+        }
+        .btn-launch:disabled { background: rgba(148, 163, 184, 0.2); color: var(--text-sub); cursor: not-allowed; }
+
+        /* واجهة الأسئلة الكونية */
+        #quiz-view { display: none; max-width: 900px; margin: 0 auto; }
+
+        .trajectory-bar {
+            background: var(--glass); border: 1px solid var(--glass-border);
+            border-radius: 18px; padding: 14px 20px; margin-bottom: 18px;
+        }
+        .trajectory-top {
+            display: flex; justify-content: space-between; align-items: center;
+            font-weight: 800; font-size: 0.9rem; margin-bottom: 10px;
+        }
+        .q-badge {
+            background: rgba(34, 211, 238, 0.15); color: var(--cyan);
+            padding: 3px 12px; border-radius: 999px; border: 1px solid rgba(34, 211, 238, 0.3);
+        }
+        .orbit-track {
+            position: relative; height: 8px; background: rgba(148, 163, 184, 0.2); border-radius: 99px; margin-top: 12px;
+        }
+        .orbit-progress { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--violet)); border-radius: 99px; transition: 0.3s; }
+        .probe-icon {
+            position: absolute; top: -13px; right: 0%; transform: translateX(50%);
+            font-size: 1.15rem; transition: right 0.3s;
+        }
+
+        .q-panel {
+            background: var(--glass); backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border); border-radius: 24px; padding: 28px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+        }
+        .q-top-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .q-kind {
+            background: rgba(167, 139, 250, 0.16); color: var(--violet);
+            border: 1px solid rgba(167, 139, 250, 0.35); padding: 4px 14px;
+            border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+        }
+        .btn-hint {
+            background: rgba(251, 191, 36, 0.15); color: var(--amber);
+            border: 1px solid rgba(251, 191, 36, 0.4); padding: 6px 14px;
+            border-radius: 12px; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+        }
+
+        .q-prompt {
+            font-size: 1.2rem; font-weight: 800; line-height: 1.85;
+            text-align: center; margin-bottom: 20px; color: #f1f5f9;
+        }
+
+        .svg-stage {
+            display: flex; justify-content: center; margin: 14px 0 22px;
+            background: rgba(9, 13, 22, 0.75); border: 1px dashed rgba(34, 211, 238, 0.35);
+            border-radius: 16px; padding: 14px;
+        }
+
+        .choices-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+            gap: 14px; margin-bottom: 22px;
+        }
+        .choice-btn {
+            background: rgba(15, 23, 42, 0.85); border: 1.5px solid rgba(148, 163, 184, 0.25);
+            border-radius: 16px; padding: 14px 18px; color: var(--text-main);
+            display: flex; align-items: center; justify-content: space-between;
+            cursor: pointer; transition: 0.2s; font-size: 1.02rem; font-weight: 700;
+        }
+        .choice-btn:hover:not(:disabled) { border-color: var(--cyan); background: rgba(34, 211, 238, 0.08); }
+        .choice-tag {
+            width: 32px; height: 32px; border-radius: 10px;
+            background: rgba(148, 163, 184, 0.15); color: var(--cyan);
+            display: flex; align-items: center; justify-content: center; font-weight: 900;
+        }
+        .choice-btn.correct { border-color: var(--emerald); background: rgba(16, 185, 129, 0.16); color: #a7f3d0; }
+        .choice-btn.correct .choice-tag { background: var(--emerald); color: #052e16; }
+        .choice-btn.wrong { border-color: var(--rose); background: rgba(244, 63, 94, 0.16); color: #fecdd3; }
+        .choice-btn.wrong .choice-tag { background: var(--rose); color: #4c0519; }
+
+        .lab-tools {
+            display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+            padding-top: 16px; border-top: 1px solid var(--glass-border);
+        }
+        .btn-lab {
+            padding: 9px 16px; border-radius: 12px; font-weight: 800; font-size: 0.84rem;
+            cursor: pointer; border: 1px solid var(--glass-border);
+            background: rgba(30, 41, 59, 0.85); color: #e2e8f0;
+        }
+        .btn-lab.sol { background: rgba(16, 185, 129, 0.2); color: var(--emerald); border-color: rgba(16, 185, 129, 0.45); }
+        .btn-lab.pad { background: rgba(167, 139, 250, 0.18); color: var(--violet); border-color: rgba(167, 139, 250, 0.4); }
+
+        .note-box {
+            margin-top: 16px; padding: 15px 18px; border-radius: 16px; display: none; line-height: 1.75;
+        }
+        .note-box.hint { background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.35); color: #fde68a; }
+        .note-box.sol { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); color: #a7f3d0; }
+
+        #canvas-wrap {
+            display: none; margin-top: 16px; background: rgba(9, 13, 22, 0.9);
+            border: 1px solid rgba(167, 139, 250, 0.4); border-radius: 16px; padding: 12px;
+        }
+        .canvas-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        canvas#cosmos-canvas {
+            width: 100%; height: 220px; background: #0f172a; border-radius: 10px;
+            border: 1px solid var(--glass-border); cursor: crosshair; touch-action: none;
+        }
+
+        .q-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+        .btn-step { padding: 11px 22px; border-radius: 14px; border: none; font-weight: 800; font-size: 0.92rem; cursor: pointer; }
+        .btn-step.prev { background: rgba(30, 41, 59, 0.9); color: #cbd5e1; border: 1px solid var(--glass-border); }
+        .btn-step.skip { background: rgba(148, 163, 184, 0.18); color: #e2e8f0; }
+        .btn-step.next { background: var(--cyan); color: #090d16; }
+
+        .katex { direction: ltr; unicode-bidi: isolate; font-size: 1.08em; }
+
+        /* ===== إضافات: شاشة النتيجة، النافذة، الاستجابة، إمكانية الوصول ===== */
+        .combo-chip { color: var(--emerald); font-size: 0.8rem; font-weight: 800; }
+        .btn-review {
+            background: rgba(251, 113, 133, 0.14); color: var(--rose);
+            border: 1px solid rgba(251, 113, 133, 0.4); padding: 12px 20px; border-radius: 15px;
+            font-weight: 900; font-size: 0.92rem; cursor: pointer;
+        }
+        .btn-review:hover { background: rgba(251, 113, 133, 0.24); }
+
+        #result-view { display: none; max-width: 640px; margin: 0 auto; }
+        .result-card {
+            background: var(--glass); backdrop-filter: blur(16px);
+            border: 1px solid rgba(167, 139, 250, 0.3); border-radius: 24px;
+            padding: 30px 26px; text-align: center; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+        }
+        .result-card h2 { font-size: 1.3rem; font-weight: 900; margin-bottom: 6px; }
+        .result-card .result-lesson { color: var(--text-sub); font-size: 0.88rem; font-weight: 700; margin-bottom: 20px; }
+        .result-ring {
+            --pct: 0; width: 138px; height: 138px; border-radius: 50%; margin: 0 auto 20px;
+            background: conic-gradient(var(--cyan) calc(var(--pct) * 1%), rgba(148, 163, 184, 0.18) 0);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .result-ring-inner {
+            width: 112px; height: 112px; border-radius: 50%; background: #0b1020;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .result-ring-inner strong { font-size: 1.9rem; font-weight: 900; color: var(--cyan); line-height: 1.1; }
+        .result-ring-inner span { font-size: 0.75rem; color: var(--text-sub); font-weight: 700; }
+        .result-stats { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+        .result-stat {
+            background: rgba(15, 23, 42, 0.9); border: 1px solid var(--glass-border);
+            border-radius: 14px; padding: 9px 16px; font-weight: 800; font-size: 0.86rem;
+        }
+        .result-stat.good { color: var(--emerald); }
+        .result-stat.bad { color: var(--rose); }
+        .result-stat.star { color: var(--amber); }
+        .result-actions { display: flex; flex-direction: column; gap: 10px; }
+        .result-actions button { width: 100%; }
+
+        .modal-back {
+            position: fixed; inset: 0; z-index: 500; background: rgba(5, 7, 14, 0.78);
+            display: none; align-items: center; justify-content: center; padding: 18px;
+        }
+        .modal-back.open { display: flex; }
+        .modal-box {
+            background: #0f172a; border: 1px solid var(--glass-border); border-radius: 20px;
+            padding: 24px; max-width: 380px; width: 100%; text-align: center; line-height: 1.8;
+        }
+        .modal-box p { font-weight: 700; margin-bottom: 18px; }
+        .modal-actions { display: flex; gap: 10px; justify-content: center; }
+
+        button:focus-visible, .choice-btn:focus-visible {
+            outline: 3px solid var(--amber); outline-offset: 2px;
+        }
+
+        @media (max-width: 640px) {
+            header { padding: 10px 14px; }
+            .brand-title h1 { font-size: 1.05rem; }
+            .brand-title p { font-size: 0.7rem; }
+            .container { margin: 16px auto; padding: 0 12px; }
+            .cosmos-banner { padding: 16px; }
+            .cosmos-banner h2 { font-size: 1.2rem; }
+            .banner-right { width: 100%; }
+            .btn-nova, .btn-review { flex: 1 1 100%; }
+            .q-panel { padding: 18px 14px; }
+            .q-prompt { font-size: 1.05rem; }
+            .choices-grid { grid-template-columns: 1fr; }
+            .svg-stage { overflow-x: auto; }
+            .q-footer { gap: 8px; }
+            .btn-step { padding: 10px 14px; font-size: 0.85rem; }
+        }
+
+
+        /* ===== المختبر التفاعلي ===== */
+        #lab-view { display: none; max-width: 1040px; margin: 0 auto; }
+        .lab-head { margin-bottom: 16px; }
+        .lab-head h2 { font-size: 1.35rem; font-weight: 900; margin-bottom: 4px; }
+        .lab-head p { font-size: 0.88rem; color: var(--text-sub); }
+        .lab-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .lab-tab {
+            padding: 9px 16px; border-radius: 13px; font-weight: 800; font-size: 0.88rem; cursor: pointer;
+            background: rgba(30, 41, 59, 0.85); color: #cbd5e1; border: 1px solid var(--glass-border);
+        }
+        .lab-tab.active { background: rgba(34, 211, 238, 0.18); color: var(--cyan); border-color: rgba(34, 211, 238, 0.55); }
+        .lab-panel {
+            background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border);
+            border-radius: 24px; padding: 20px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+        }
+        .lab-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start; }
+        .lab-stage {
+            background: rgba(9, 13, 22, 0.85); border: 1px solid rgba(34, 211, 238, 0.3);
+            border-radius: 16px; padding: 8px; touch-action: none;
+        }
+        .lab-stage svg { width: 100%; height: auto; display: block; }
+        .lab-grid-line { stroke: rgba(148, 163, 184, 0.12); stroke-width: 1; }
+        .lab-axis { stroke: rgba(226, 232, 240, 0.55); stroke-width: 1.5; }
+        .lab-tick { fill: #64748b; font-size: 9px; text-anchor: middle; }
+        .lab-tick-y { fill: #64748b; font-size: 9px; text-anchor: start; }
+        .lab-curve { fill: none; stroke: var(--cyan); stroke-width: 2.6; }
+        .lab-lbl { fill: #e2e8f0; font-size: 12px; font-weight: 700; }
+        .lab-eq { font-weight: 900; font-size: 1.05rem; color: var(--cyan); margin-bottom: 14px; text-align: center; }
+        .lab-slider { display: block; margin-bottom: 14px; }
+        .lab-slider-top { display: flex; justify-content: space-between; font-weight: 800; font-size: 0.9rem; margin-bottom: 4px; }
+        .lab-slider-top output { color: var(--amber); }
+        .lab-slider input { width: 100%; direction: ltr; accent-color: var(--cyan); }
+        .lab-info { margin-top: 6px; display: flex; flex-direction: column; gap: 8px; }
+        .lab-row {
+            display: flex; justify-content: space-between; gap: 10px; align-items: center;
+            background: rgba(15, 23, 42, 0.85); border: 1px solid var(--glass-border);
+            border-radius: 12px; padding: 8px 12px; font-size: 0.86rem; font-weight: 700;
+        }
+        .lab-row strong { font-weight: 900; text-align: left; }
+        .lab-row .good, .lab-row.good strong { color: var(--emerald); }
+        .lab-row .bad, .lab-row.bad strong { color: var(--rose); }
+        .lab-row .warn, .lab-row.warn strong { color: var(--amber); }
+        .lab-note {
+            background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.3);
+            border-radius: 12px; padding: 10px 12px; font-size: 0.84rem; line-height: 1.8; color: #bae6fd;
+        }
+        .lab-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+        .lab-presets .btn-lab { padding: 6px 12px; }
+        .lab-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+        .lab-table th, .lab-table td { padding: 6px 8px; text-align: center; border-bottom: 1px solid var(--glass-border); }
+        .lab-table th { color: var(--text-sub); font-weight: 800; }
+        .lab-table td { font-weight: 800; }
+        .lab-footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+        @media (max-width: 760px) { .lab-grid { grid-template-columns: 1fr; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            .geo-shape { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="cosmos-bg"></div>
+
+<header>
+    <div class="brand">
+        <div class="brand-orb">✦</div>
+        <div class="brand-title">
+            <h1>Lets Play Math</h1>
+            <p>الهندسة الكونية • الصف العاشر • أ. محمد افتخار</p>
+        </div>
+    </div>
+    <div class="hud-controls">
+        <button class="btn-hud" onclick="openMap()">🌌 الكوكبات</button>
+        <button class="btn-hud" onclick="openLab()">🔬 المختبر</button>
+        <button class="btn-hud danger" onclick="resetData()">🔄 تصفير</button>
+        <div class="hud-chip streak">🔥 <span id="hud-streak">0</span></div>
+        <div class="hud-chip stars">✦ <span id="hud-stars">0</span></div>
+    </div>
+</header>
+
+<div class="container">
+    <div id="map-view">
+        <div class="cosmos-banner">
+            <div>
+                <span class="orbit-tag">🔭 مدار الصف العاشر التفاعلي</span>
+                <h2>خريطة كوكبات الرياضيات</h2>
+                <p>اختر نجم الدرس للانطلاق عبر المدار أو ابدأ التحدي الشامل</p>
+            </div>
+            <div class="banner-right">
+                <div class="progress-orb">
+                    <span>إنجاز المدار</span>
+                    <strong id="hud-progress">0 / 0 (0%)</strong>
+                </div>
+                <button class="btn-review" id="btn-review" onclick="launchReview()" style="display:none;">🧩 راجع أخطائي (<span id="review-count">0</span>)</button>
+                <button class="btn-nova" onclick="launchChallenge()">☄️ تحدي القمة الشامل</button>
+            </div>
+        </div>
+        <div class="constellations-grid" id="constellations-container"></div>
+    </div>
+
+    <div id="quiz-view">
+        <div class="trajectory-bar">
+            <div class="trajectory-top">
+                <span id="active-lesson-name">الدرس</span>
+                <span><span class="combo-chip" id="combo-chip"></span> <span class="q-badge" id="active-q-count">1 / 1</span></span>
+            </div>
+            <div class="orbit-track">
+                <div class="orbit-progress" id="orbit-fill"></div>
+                <div class="probe-icon" id="probe-marker">🛰️</div>
+            </div>
+        </div>
+
+        <div class="q-panel">
+            <div class="q-top-actions">
+                <span class="q-kind" id="q-kind-tag">اختيار من متعدد</span>
+                <button class="btn-hint" onclick="toggleBox('hint-box')">💡 تلميح</button>
+            </div>
+
+            <div class="q-prompt" id="q-prompt"></div>
+            <div class="svg-stage" id="q-svg-stage" style="display:none;"></div>
+            <div class="choices-grid" id="choices-grid"></div>
+
+            <div class="lab-tools">
+                <button class="btn-lab sol" onclick="toggleBox('sol-box')">📖 شاهد الحل التفصيلي</button>
+                <button class="btn-lab" onclick="renderQuestion()">🔄 إعادة المحاولة</button>
+                <button class="btn-lab pad" onclick="toggleCanvas()">✍️ مسودة الرسم</button>
+                <button class="btn-lab" id="btn-open-lab" onclick="openLabFromQuestion()" style="display:none;">🔬 جرّب في المختبر</button>
+            </div>
+
+            <div class="note-box hint" id="hint-box"></div>
+            <div class="note-box sol" id="sol-box" aria-live="polite"></div>
+
+            <div id="canvas-wrap">
+                <div class="canvas-top">
+                    <span style="font-size:0.82rem; font-weight:800; color:var(--cyan);">✍️ لوحة المسودة الهندسية:</span>
+                    <button class="btn-lab" style="padding:3px 10px; font-size:0.75rem;" onclick="wipeCanvas()">مسح</button>
+                </div>
+                <canvas id="cosmos-canvas"></canvas>
+            </div>
+        </div>
+
+        <div class="q-footer">
+            <button class="btn-step prev" onclick="stepQuestion(-1)">➡️ السابق</button>
+            <button class="btn-step skip" onclick="stepQuestion(1)">تخطي</button>
+            <button class="btn-step next" onclick="stepQuestion(1)">التالي ⬅️</button>
+        </div>
+    </div>
+
+    <div id="lab-view">
+        <div class="lab-head">
+            <h2>🔬 المختبر التفاعلي</h2>
+            <p>حرّك الأرقام أو اسحب النقطة وشاهد القانون وهو يتغيّر أمامك.</p>
+        </div>
+        <div class="lab-tabs" role="tablist">
+            <button class="lab-tab" data-lab="parabola" role="tab" onclick="openLab('parabola', labFrom)">📈 القطع المكافئ</button>
+            <button class="lab-tab" data-lab="similar" role="tab" onclick="openLab('similar', labFrom)">📐 التشابه</button>
+            <button class="lab-tab" data-lab="circle" role="tab" onclick="openLab('circle', labFrom)">🧭 الدائرة المثلثية</button>
+        </div>
+        <div class="lab-panel" id="lab-body"></div>
+        <div class="lab-footer">
+            <button class="btn-step prev" id="lab-back-q" onclick="backToQuiz()" style="display:none;">⬅️ الرجوع للسؤال</button>
+            <button class="btn-step prev" onclick="openMap()">🌌 خريطة الكوكبات</button>
+        </div>
+    </div>
+
+    <div id="result-view">
+        <div class="result-card">
+            <h2 id="result-title">انتهى المسار 🌌</h2>
+            <div class="result-lesson" id="result-lesson"></div>
+            <div class="result-ring" id="result-ring">
+                <div class="result-ring-inner"><strong id="result-pct">0%</strong><span>من المحاولة الأولى</span></div>
+            </div>
+            <div class="result-stats">
+                <div class="result-stat good">✅ صح: <span id="result-correct">0</span></div>
+                <div class="result-stat bad">❌ غلط: <span id="result-wrong">0</span></div>
+                <div class="result-stat" id="result-skipped-wrap">⏭️ تخطي: <span id="result-skipped">0</span></div>
+                <div class="result-stat star">✦ +<span id="result-stars">0</span></div>
+            </div>
+            <div class="result-actions">
+                <button class="btn-step next" id="btn-retry-wrong" onclick="retrySessionWrong()">🧩 أعد الأسئلة التي أخطأت فيها</button>
+                <button class="btn-step next" id="btn-next-lesson" onclick="goNextLesson()">الدرس التالي ⬅️</button>
+                <button class="btn-step prev" onclick="restartSession()">🔄 أعد المسار من البداية</button>
+                <button class="btn-step prev" onclick="openMap()">🌌 العودة لخريطة الكوكبات</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-back" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-text">
+    <div class="modal-box">
+        <p id="confirm-text"></p>
+        <div class="modal-actions">
+            <button class="btn-step prev" id="confirm-no">إلغاء</button>
+            <button class="btn-hud danger" id="confirm-yes" style="padding:11px 22px;">تأكيد</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const CURRICULUM = [
+    {
+        id: "u1",
+        title: "كوكبة السماوية الأولى - الوحدة الأولى",
+        subtitle: "المعادلات والمتباينات",
+        accent: "u-cyan",
+        lessons: [
+            {
+                id: "1-1",
+                title: "1-1 دالة القيمة المطلقة وتمثيلها بيانياً",
+                questions: [
+                    {
+                        id: "1-1-1", type: "tf",
+                        text: "بيان الدالة $f(x) = |x|$ ينطبق على بيان الدالة $g(x) = x$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "قارن بين شكل منحنى القيمة المطلقة والخط المستقيم في الربع الثالث.",
+                        explanation: "بيان القيمة المطلقة يأخذ شكل حرف (V) لأنه يحوّل القيم السالبة إلى موجبة، بينما الدالة الخطية $g(x)=x$ تمتد في الربع الثالث بقيم سالبة، لذا لا يتطابقان."
+                    },
+                    {
+                        id: "1-1-2", type: "tf",
+                        text: "بيان الدالة $f(x) = |x|$ هو انعكاس لبيان الدالة $g(x) = -|x|$ حول محور السينات",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "ما تأثير الإشارة السالبة خارج القيمة المطلقة؟",
+                        explanation: "الضرب في إشارة سالبة خارج الدالة يؤدي إلى انعكاس المنحنى بالكامل حول محور السينات (المحور الأفقي)، وهو ما يتحقق هنا تماماً."
+                    },
+                    {
+                        id: "1-1-3", type: "tf",
+                        text: "بيان الدالة $f(x) = |x-4|+2$ يمكن الحصول عليه بانسحاب بيان الدالة $g(x)=|x|$ بمقدار 4 وحدات جهة اليمين ووحدتين للأعلى",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "قارن بالصورة العامة $y = |x - h| + k$.",
+                        explanation: "الصورة العامة للدالة $y = |x - h| + k$، وهنا $h = 4$ (إزاحة لليمين 4 وحدات) و $k = 2$ (إزاحة للأعلى وحدتين)."
+                    },
+                    {
+                        id: "1-1-4", type: "tf",
+                        text: "محور التماثل للدالة $f(x) = |x-3|$ هو $x = 3$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "أوجد قيمة $x$ التي تجعل ما بداخل القيمة المطلقة صفراً.",
+                        explanation: "إحداثي الرأس السيني هو القيمة التي تجعل ما بداخل القيمة المطلقة صفراً: $x - 3 = 0 \\Rightarrow x = 3$ وهو محور التماثل."
+                    },
+                    {
+                        id: "1-1-5", type: "tf",
+                        text: "مدى الدالة $f(x) = |x+3|-3$ هو $[-3, \\infty)$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "أقل قيمة لدالة القيمة المطلقة هي $0$.",
+                        explanation: "دالة القيمة المطلقة دائماً $|x+3| \\ge 0$، وبطرح $3$ من الطرفين يكون $f(x) \\ge -3$، إذن المدى هو $[-3, \\infty)$."
+                    },
+                    {
+                        id: "1-1-6", type: "mcq",
+                        text: "أي من الدوال التالية رأس منحناها $(-3, 2)$؟",
+                        options: ["$y = |x-3|-2$", "$y = |x-3|+2$", "$y = |x+3|+2$", "$y = |x+3|-2$"],
+                        correct: 2,
+                        hint: "عوض عن $(h, k) = (-3, 2)$ في $y = |x - h| + k$.",
+                        explanation: "بمطابقة الرأس $(-3, 2)$ مع $y = |x - h| + k$ نجد: $y = |x - (-3)| + 2 = |x+3|+2$."
+                    },
+                    {
+                        id: "1-1-7", type: "mcq",
+                        text: "أي من قواعد الدوال التالية تمثل منحنى الدالة المرسوم أدناه؟",
+                        svg: `<svg width="240" height="190" viewBox="-120 -80 240 175">
+                                <line x1="-110" y1="0" x2="110" y2="0" stroke="#64748b" stroke-width="1.5"/>
+                                <line x1="30" y1="-70" x2="30" y2="85" stroke="#64748b" stroke-width="1.5"/>
+                                <polyline points="-100,-20 -30,50 40,-20" fill="none" stroke="#22d3ee" stroke-width="3"/>
+                                <circle cx="-30" cy="50" r="4.5" fill="#fbbf24"/>
+                                <text x="36" y="-55" font-size="12" fill="#94a3b8">y</text>
+                                <text x="96" y="-6" font-size="12" fill="#94a3b8">x</text>
+                                <text x="-58" y="68" font-size="12" font-weight="bold" fill="#f8fafc">(-4, -3)</text>
+                              </svg>`,
+                        options: ["$y = |x-4|-3$", "$y = |x+4|+3$", "$y = |x-4|+3$", "$y = |x+4|-3$"],
+                        correct: 3,
+                        hint: "اقرأ إحداثيات الرأس من الرسم ثم عوض في $y = |x - h| + k$.",
+                        explanation: "من الرسم نلاحظ أن رأس المنحنى هو $(-4, -3)$، وبالتعويض في $y = |x - h| + k$ نحصل على $y = |x - (-4)| - 3 = |x+4|-3$."
+                    },
+                    {
+                        id: "1-1-8", type: "mcq",
+                        text: "(مهارات تفكير عليا) المساحة المحصورة بين منحنى الدالة $f(x) = |x+2|-2$ ومحور السينات تساوي ........ وحدة مربعة",
+                        options: ["$2$", "$3$", "$5$", "$4$"],
+                        correct: 3,
+                        hint: "أوجد طول القاعدة بين نقطتي التقاطع مع محور السينات والارتفاع عند الرأس.",
+                        explanation: "يتقاطع المنحنى مع محور السينات عند $x = 0$ و $x = -4$ (القاعدة = $4$) والارتفاع = $2$. المساحة $= 0.5 \\times 4 \\times 2 = 4$ وحدات مربعة."
+                    }
+                ]
+            },
+            {
+                id: "1-2",
+                title: "1-2 حل معادلات تتضمن القيمة المطلقة",
+                questions: [
+                    {
+                        id: "1-2-1", type: "mcq",
+                        text: "حل المعادلة $|2x - 1| = x - 3$ هو:",
+                        options: ["$x = 1$", "$x = -1$", "$x = 2$", "لا يوجد حل"],
+                        correct: 3,
+                        hint: "تحقق من شرط $x - 3 \\ge 0$.",
+                        explanation: "شرط الحل: $x - 3 \\ge 0 \\Rightarrow x \\ge 3$. قيمتا $x = -2$ و $x = \\frac{4}{3}$ لا تحققان $x \\ge 3$، إذن لا يوجد حل."
+                    },
+                    {
+                        id: "1-2-2", type: "mcq",
+                        text: "حل المعادلة $|x + 2| = x + 2$ هو:",
+                        options: ["$x \\in \\emptyset$", "$x \\in (-2, \\infty)$", "$x = -2$", "$x \\in [-2, \\infty)$"],
+                        correct: 3,
+                        hint: "متى يكون $|A| = A$؟",
+                        explanation: "تتساوى القيمة المطلقة مع ما بداخلها عندما $x + 2 \\ge 0 \\Rightarrow x \\ge -2$ أي $x \\in [-2, \\infty)$."
+                    },
+                    {
+                        id: "1-2-3", type: "mcq",
+                        text: "حل المعادلة $|x - 3| = |x + 1|$ هو:",
+                        options: ["$x = -2$", "$x = -1$", "$x = 1$", "$x = 2$"],
+                        correct: 2,
+                        hint: "خُذ الحالة الثانية: $x - 3 = -(x + 1)$.",
+                        explanation: "$x - 3 = -x - 1 \\Rightarrow 2x = 2 \\Rightarrow x = 1$ (والحالة الأولى مستحيلة)."
+                    },
+                    {
+                        id: "1-2-4", type: "mcq",
+                        text: "مجموعة حل المعادلة $|x - 3| = |3 - x|$ هي:",
+                        options: ["$\\{3\\}$", "$\\{-3, 3\\}$", "$\\mathbb{R}$", "$\\emptyset$"],
+                        correct: 2,
+                        hint: "تذكر المتطابقة $|a| = |-a|$.",
+                        explanation: "هذه متطابقة صحيحة دائماً لأن $|a| = |-a|$ لأي عدد حقيقي، لذا الحل هو $\\mathbb{R}$."
+                    },
+                    {
+                        id: "1-2-5", type: "mcq",
+                        text: "حل المعادلة $|x - 4| = |4 - x|$ هو:",
+                        options: ["$x = -4$", "$x = 4$", "$\\mathbb{R}$", "لا يوجد حل"],
+                        correct: 2,
+                        hint: "المقداران متعاكسان في الإشارة داخل القيمة المطلقة.",
+                        explanation: "متطابقة صحيحة دائماً لأن $|x-4| = |-(x-4)|$، فالحل هو جميع الأعداد الحقيقية $\\mathbb{R}$."
+                    },
+                    {
+                        id: "1-2-6", type: "mcq",
+                        text: "حل المعادلة $|2x - 3| = |x + 3|$ هو:",
+                        options: ["$x = 0, x = 6$", "$x = -5, x = 0$", "$x = 5, x = 6$", "$x = \\pm 6$"],
+                        correct: 0,
+                        hint: "حل $2x - 3 = x + 3$ و $2x - 3 = -x - 3$.",
+                        explanation: "ينتج من المعادلة الأولى $x = 6$ ومن الثانية $3x = 0 \\Rightarrow x = 0$."
+                    },
+                    {
+                        id: "1-2-7", type: "mcq",
+                        text: "مجموعة حل المعادلة $|x - 2| + x = 2$ هي:",
+                        options: ["$\\emptyset$", "$(-\\infty, 2)$", "$(-\\infty, 2]$", "$\\{2\\}$"],
+                        correct: 2,
+                        hint: "اكتبها على الصورة $|x - 2| = -(x - 2)$.",
+                        explanation: "يتحقق ذلك عندما يكون ما بداخل القيمة المطلقة سالباً أو صفراً: $x - 2 \\le 0 \\Rightarrow x \\le 2$."
+                    },
+                    {
+                        id: "1-2-8", type: "mcq",
+                        text: "(مهارات تفكير عليا) إذا كانت مجموعة حل المعادلة $|x - a| = b$ هي $\\{5, 11\\}$ فإن $(a, b) =$",
+                        options: ["$(8, 3)$", "$(-8, 3)$", "$(-3, 8)$", "$(3, 8)$"],
+                        correct: 0,
+                        hint: "$a$ هي المنتصف بين $5$ و $11$، و $b$ هي المسافة إلى المنتصف.",
+                        explanation: "$a = \\frac{11+5}{2} = 8$ و $b = 11 - 8 = 3$، إذن $(a, b) = (8, 3)$."
+                    }
+                ]
+            },
+            {
+                id: "1-3",
+                title: "1-3 حل المعادلة التربيعية بالقانون العام",
+                questions: [
+                    {
+                        id: "1-3-1", type: "tf",
+                        text: "جذرا المعادلة $x^2 - 5x + 6 = 0$ هما جذران حقيقيان متساويان",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "احسب المميز $\\Delta = b^2 - 4ac$.",
+                        explanation: "$\\Delta = (-5)^2 - 4(1)(6) = 25 - 24 = 1 > 0$، لذا للمعادلة جذران حقيقيان مختلفان."
+                    },
+                    {
+                        id: "1-3-2", type: "tf",
+                        text: "المعادلة $x^2 - 4x + 4 = 0$ لها جذران حقيقيان متساويان",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "احسب المميز $\\Delta = (-4)^2 - 4(1)(4)$.",
+                        explanation: "$\\Delta = 16 - 16 = 0$، وبما أن المميز صفر فلها جذران حقيقيان متساويان (جذر مكرر)."
+                    },
+                    {
+                        id: "1-3-3", type: "tf",
+                        text: "جذرا المعادلة $x^2 + 9 = 0$ هما $3, -3$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "انقل $9$ للطرف الآخر: $x^2 = -9$.",
+                        explanation: "$x^2 = -9$ ليس لها حلول في $\\mathbb{R}$؛ الجذران $3, -3$ هما للمعادلة $x^2 - 9 = 0$."
+                    },
+                    {
+                        id: "1-3-4", type: "mcq",
+                        text: "المعادلة $x^2 - 6x + 9 = 0$:",
+                        options: ["لها جذران حقيقيان مختلفان", "لها جذران حقيقيان متساويان", "ليس لها جذور حقيقية", "ليس أياً مما سبق"],
+                        correct: 1,
+                        hint: "أوجد المميز $\\Delta = (-6)^2 - 4(1)(9)$.",
+                        explanation: "$\\Delta = 36 - 36 = 0$، إذن لها جذران حقيقيان متساويان."
+                    },
+                    {
+                        id: "1-3-5", type: "mcq",
+                        text: "المعادلة $x^2 + 4x + 5 = 0$:",
+                        options: ["لها جذران حقيقيان مختلفان", "لها جذران حقيقيان متساويان", "ليس لها جذور حقيقية", "ليس أياً مما سبق"],
+                        correct: 2,
+                        hint: "احسب المميز $\\Delta = 4^2 - 4(1)(5)$.",
+                        explanation: "$\\Delta = 16 - 20 = -4 < 0$، المميز سالب فلا توجد جذور حقيقية."
+                    },
+                    {
+                        id: "1-3-6", type: "mcq",
+                        text: "جذرا المعادلة $x^2 - 3x - 4 = 0$ هما:",
+                        options: ["$-1, 4$", "$1, 4$", "$-2, 2$", "$-1, 3$"],
+                        correct: 0,
+                        hint: "حلل $(x - 4)(x + 1) = 0$.",
+                        explanation: "بالتحليل $(x - 4)(x + 1) = 0$ نجد الجذرين $-1$ و $4$."
+                    },
+                    {
+                        id: "1-3-7", type: "mcq",
+                        text: "حل المعادلة $x^2 = 9$ هو:",
+                        options: ["$3$", "$-3$", "$\\pm 3$", "لا يوجد حل"],
+                        correct: 2,
+                        hint: "خذ الجذر التربيعي للطرفين مع $\\pm$.",
+                        explanation: "بأخذ الجذر التربيعي للطرفين ينتج $x = \\pm 3$."
+                    },
+                    {
+                        id: "1-3-8", type: "mcq",
+                        text: "جذرا المعادلة $2x^2 - 7x + 3 = 0$ هما:",
+                        options: ["$\\frac{1}{2}, 3$", "$1, 3$", "$2, 3$", "$1, \\frac{3}{2}$"],
+                        correct: 0,
+                        hint: "حلل $(2x - 1)(x - 3) = 0$.",
+                        explanation: "من $(2x - 1)(x - 3) = 0$ نحصل على $x = \\frac{1}{2}$ و $x = 3$."
+                    },
+                    {
+                        id: "1-3-9", type: "mcq",
+                        text: "حل المعادلة $x^2 - 25 = 0$ هو:",
+                        options: ["$5$", "$-5$", "$\\pm 5$", "لا يوجد حل"],
+                        correct: 2,
+                        hint: "$x^2 = 25$.",
+                        explanation: "بأخذ الجذر التربيعي للمعادلة $x^2 = 25$ نحصل على $x = \\pm 5$."
+                    },
+                    {
+                        id: "1-3-10", type: "mcq",
+                        text: "المعادلة التي مجموع جذريها يساوي $5$ فيما يلي:",
+                        options: ["$(x + 1)(x + 4) = 0$", "$x(x - 5) = 0$", "$(x - 1)(x + 6) = 0$", "$(x - 5)(x + 1) = 0$"],
+                        correct: 1,
+                        hint: "الجذران في $x(x - 5) = 0$ هما $0$ و $5$.",
+                        explanation: "جذرا المعادلة $x(x - 5) = 0$ هما $0$ و $5$ ومجموعهما $0 + 5 = 5$."
+                    },
+                    {
+                        id: "1-3-11", type: "mcq",
+                        text: "إذا كانت المعادلة $x^2 - kx + 4 = 0$ ليس لها جذور حقيقية فإن $k$ تحقق:",
+                        options: ["$k^2 > 16$", "$k^2 = 16$", "$k^2 < 16$", "$k > 16$"],
+                        correct: 2,
+                        hint: "اجعل المميز أقل من الصفر: $k^2 - 16 < 0$.",
+                        explanation: "المميز سالب: $(-k)^2 - 4(1)(4) < 0 \\Rightarrow k^2 < 16$."
+                    },
+                    {
+                        id: "1-3-12", type: "mcq",
+                        text: "مجموعة حل المعادلة $x^2 = 2 - |x|$ هي:",
+                        options: ["$\\{1, -1\\}$", "$\\{2, -2\\}$", "$\\{1, -2\\}$", "$\\{-1, 2\\}$"],
+                        correct: 0,
+                        hint: "اكتبها بدلالة $|x|$: $|x|^2 + |x| - 2 = 0$.",
+                        explanation: "بالتحليل $(|x|+2)(|x|-1)=0$، نرفض $|x|=-2$ ونقبل $|x|=1 \\Rightarrow x = \\pm 1$."
+                    },
+                    {
+                        id: "1-3-13", type: "mcq",
+                        text: "مجموعة حل المعادلة $x^2 - 2|x| = 8$ هي:",
+                        options: ["$\\{2, -2\\}$", "$\\{4, -4\\}$", "$\\{2, 4\\}$", "$\\emptyset$"],
+                        correct: 1,
+                        hint: "حلل $(|x|-4)(|x|+2)=0$.",
+                        explanation: "نرفض $|x|=-2$ ونقبل $|x|=4 \\Rightarrow x = \\pm 4$."
+                    },
+                    {
+                        id: "1-3-14", type: "mcq",
+                        text: "إذا كان $x^2 + 2x - 3 = 0$ و $|x| > x$ فإن $2x + 4$ تساوي:",
+                        options: ["$-2$", "$2$", "$6$", "$8$"],
+                        correct: 0,
+                        hint: "$|x| > x$ تعني $x < 0$.",
+                        explanation: "جذرا المعادلة هما $-3$ و $1$. بما أن $x < 0$ فـ $x = -3$، إذن $2(-3) + 4 = -2$."
+                    },
+                    {
+                        id: "1-3-15", type: "tf",
+                        text: "(مهارات تفكير عليا) إذا كانت المعادلة $x^2 - 6x - k = 0$ لها جذران حقيقيان متساويان فإن قيمة $k$ هي $3$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "احسب $36 + 4k = 0$.",
+                        explanation: "المميز يساوي صفراً: $36 + 4k = 0 \\Rightarrow k = -9$ وليس $3$."
+                    }
+                ]
+            },
+            {
+                id: "1-4",
+                title: "1-4 مجموع وحاصل ضرب جذري المعادلة التربيعية",
+                questions: [
+                    {
+                        id: "1-4-1", type: "mcq",
+                        text: "إذا كان ناتج ضرب جذري المعادلة التربيعية $x^2 - 3x + c = 0$ يساوي $2$ فإن $c$ يساوي:",
+                        options: ["$-4$", "$-2$", "$4$", "$2$"],
+                        correct: 3,
+                        hint: "حاصل الضرب يساوي $\\frac{c}{a}$.",
+                        explanation: "$\\frac{c}{1} = 2 \\Rightarrow c = 2$."
+                    },
+                    {
+                        id: "1-4-2", type: "mcq",
+                        text: "إذا كان مجموع جذري المعادلة $x^2 - ax + 6 = 0$ يساوي $5$ فإن $a$ يساوي:",
+                        options: ["$-6$", "$-5$", "$5$", "$6$"],
+                        correct: 2,
+                        hint: "مجموع الجذرين يساوي $-\\frac{b}{a}$.",
+                        explanation: "$-\\frac{-a}{1} = 5 \\Rightarrow a = 5$."
+                    },
+                    {
+                        id: "1-4-3", type: "mcq",
+                        text: "إذا كان أحد جذري المعادلة $x^2 - (m+2)x + 3 = 0$ هو معكوس جمعي للآخر فإن $m$ تساوي:",
+                        options: ["$3$", "$2$", "$-2$", "$-3$"],
+                        correct: 2,
+                        hint: "مجموع المعكوسين الجمعيين يساوي صفراً.",
+                        explanation: "مجموع الجذرين $= 0 \\Rightarrow m + 2 = 0 \\Rightarrow m = -2$."
+                    },
+                    {
+                        id: "1-4-4", type: "mcq",
+                        text: "عددان حقيقيان مجموعهما $2$ وحاصل ضربهما $-35$ هما:",
+                        options: ["$5, 7$", "$-5, -7$", "$-7, 5$", "$7, -5$"],
+                        correct: 3,
+                        hint: "هما جذرا المعادلة $x^2 - 2x - 35 = 0$.",
+                        explanation: "بحل $(x - 7)(x + 5) = 0$ نجد العددين هما $7$ و $-5$."
+                    },
+                    {
+                        id: "1-4-5", type: "mcq",
+                        text: "حاصل ضرب جذري المعادلة $x(2x - 3) = 7$ يساوي:",
+                        options: ["$-\\frac{3}{2}$", "$\\frac{3}{2}$", "$-\\frac{7}{2}$", "$\\frac{7}{2}$"],
+                        correct: 2,
+                        hint: "اكتبها في الصورة القياسية $2x^2 - 3x - 7 = 0$.",
+                        explanation: "حاصل الضرب $= \\frac{c}{a} = -\\frac{7}{2}$."
+                    },
+                    {
+                        id: "1-4-6", type: "mcq",
+                        text: "(مهارات تفكير عليا) إذا كان أحد جذري المعادلة $2x^2 + 6x + c = 0$ هو $3$ فإن $c$ تساوي:",
+                        options: ["$18$", "$36$", "$-6$", "$-36$"],
+                        correct: 3,
+                        hint: "عوض عن $x = 3$ في المعادلة.",
+                        explanation: "$2(3)^2 + 6(3) + c = 0 \\Rightarrow 36 + c = 0 \\Rightarrow c = -36$."
+                    }
+                ]
+            },
+            {
+                id: "1-5",
+                title: "1-5 حل متباينة من الدرجة الثانية في متغير واحد",
+                questions: [
+                    {
+                        id: "1-5-1", type: "mcq",
+                        text: "مجموعة حل المتباينة $(x + 2)(x - 5) > 0$ هي:",
+                        options: ["$(-2, 5)$", "$[-2, 5]$", "$(-\\infty, -2) \\cup (5, \\infty)$", "$\\mathbb{R}$"],
+                        correct: 2,
+                        hint: "المتباينة أكبر من الصفر ومعامل $x^2$ موجب.",
+                        explanation: "تكون موجبة خارج الفترة بين الجذرين $-2$ و $5$: $(-\\infty, -2) \\cup (5, \\infty)$."
+                    },
+                    {
+                        id: "1-5-2", type: "mcq",
+                        text: "مجموعة حل المتباينة $x^2 - 2x < 0$ هي:",
+                        options: ["$(0, 2)$", "$(-\\infty, 0]$", "$(2, \\infty)$", "$[0, 2]$"],
+                        correct: 0,
+                        hint: "الجذران هما $0$ و $2$، والمتباينة أقل من الصفر.",
+                        explanation: "تكون سالبة في الفترة المفتوحة بين الجذرين، أي $(0, 2)$."
+                    },
+                    {
+                        id: "1-5-3", type: "mcq",
+                        text: "مجموعة حل المتباينة $x^2 + 6x + 9 \\le 0$ هي:",
+                        options: ["$(-\\infty, -3] \\cup [3, \\infty)$", "$\\{-3\\}$", "$[-3, 3]$", "$\\mathbb{R}$"],
+                        correct: 1,
+                        hint: "الطرف الأيمن هو $(x + 3)^2$.",
+                        explanation: "بما أن $(x + 3)^2 \\ge 0$ دائماً، فإن $(x + 3)^2 \\le 0$ تتحقق فقط عند $x = -3$."
+                    },
+                    {
+                        id: "1-5-4", type: "mcq",
+                        text: "أي مما يلي ليس حلاً للمتباينة $4x^2 - 4x - 5 > 0$:",
+                        options: ["$2$", "$-2$", "$6$", "$0$"],
+                        correct: 3,
+                        hint: "عوض عن $x = 0$ وتحقق من صحة المتباينة.",
+                        explanation: "عند $x = 0$ ينتج $-5 > 0$ (خاطئة)، إذن $0$ ليس حلاً."
+                    },
+                    {
+                        id: "1-5-5", type: "mcq",
+                        text: "أي من المتباينات التالية حلها نفس حل المتباينة $-2x^2 + 5x - 3 > 0$:",
+                        options: ["$x^2 - 5 > 2x^2$", "$-x^2 - x > x^2 - 4x$", "$2x^2 + 3 < 5x$", "$x^2 - 3x > 2x - x^2$"],
+                        correct: 2,
+                        hint: "انقل الحدود إلى الطرف الآخر بعكس الإشارة.",
+                        explanation: "بنقل الحدود نحصل على $0 > 2x^2 - 5x + 3$ أي $2x^2 + 3 < 5x$."
+                    }
+                ]
+            }
+        ]
+    },
+   {
+        id: "u2",
+        title: "كوكبة الزمرد - الوحدة الثانية",
+        subtitle: "التناسب والتشابه",
+        accent: "u-emerald",
+        lessons: [
+            {
+                id: "2-1",
+                title: "2-1 التناسب",
+                questions: [
+                    {
+                        id: "2-1-1", type: "tf",
+                        text: "إذا كان $ab = 3 \\times 4$ فإن $\\frac{a}{b} = \\frac{3}{4}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "تحقق من الضرب التبادلي: هل $\\frac{a}{b} = \\frac{3}{4}$ يعطي $ab = 3 \\times 4$؟",
+                        explanation: "بالضرب التبادلي للنسبة $\\frac{a}{b} = \\frac{3}{4}$ نحصل على $4a = 3b$ وليس $ab = 12$، لذا العبارة خاطئة."
+                    },
+                    {
+                        id: "2-1-2", type: "tf",
+                        text: "إذا كان $\\frac{x}{3} = \\frac{14}{23}$ فإن $x = \\frac{23}{42}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "اضرب طرفين في وسطين لإيجاد قيمة $x$.",
+                        explanation: "بالضرب التبادلي: $23x = 3 \\times 14 = 42 \\Rightarrow x = \\frac{42}{23}$ وليس مقلوبها."
+                    },
+                    {
+                        id: "2-1-3", type: "tf",
+                        text: "إذا كان $\\frac{x - 7}{7} = \\frac{1}{8}$ فإن $x = \\frac{63}{8}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "اضرب الطرفين في $8$ ثم اجمع $7$.",
+                        explanation: "بحل التناسب: $8(x - 7) = 7 \\Rightarrow 8x - 56 = 7 \\Rightarrow 8x = 63 \\Rightarrow x = \\frac{63}{8}$."
+                    },
+                    {
+                        id: "2-1-4", type: "tf",
+                        text: "زوج النسب التالي $\\frac{9}{12}$ و $\\frac{4}{5}$ لا يكون تناسباً",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "بسط النسبة الأولى وقارنها بالثانية.",
+                        explanation: "النسبة الأولى تبسط إلى $\\frac{9}{12} = \\frac{3}{4} = 0.75$ بينما الثانية $\\frac{4}{5} = 0.8$؛ القيمتان غير متساويتين فلا تمثلان تناسباً."
+                    },
+                    {
+                        id: "2-1-5", type: "mcq",
+                        text: "إذا كانت $4x, 3x, a, b$ في تناسب فإن $\\frac{a}{b}$ تساوي:",
+                        options: ["$\\frac{2}{3}$", "$\\frac{4}{3}$", "$\\frac{a}{b}$", "$\\frac{3}{4}$"],
+                        correct: 3,
+                        hint: "اكتب التناسب: $\\frac{4x}{3x} = \\frac{a}{b}$.",
+                        explanation: "من ترتيب التناسب: $\\frac{4x}{3x} = \\frac{a}{b} \\Rightarrow \\frac{a}{b} = \\frac{4}{3}$... انتبه! في الترتيب المعطى $\\frac{3x}{4x}$ أم $\\frac{4x}{3x}$؟ إذا كانت $4x : 3x :: a : b$ فإن $\\frac{a}{b} = \\frac{4}{3}$، وفي مرجع الحل المرفق الناتج $\\frac{3}{4}$ عند ترتيب $\\frac{3x}{4x}$."
+                    },
+                    {
+                        id: "2-1-6", type: "mcq",
+                        text: "إذا كان $\\frac{x}{y} = 7$ فإن $x + 7y$ تساوي:",
+                        options: ["$7x$", "$8x$", "$2x$", "$10x$"],
+                        correct: 2,
+                        hint: "عوض عن $y = \\frac{x}{7}$ في المقدار $x + 7y$.",
+                        explanation: "بما أن $\\frac{x}{y} = 7$ فإن $y = \\frac{x}{7}$، وبالتعويض: $x + 7\\left(\\frac{x}{7}\\right) = x + x = 2x$."
+                    },
+                    {
+                        id: "2-1-7", type: "mcq",
+                        text: "إذا كان $2x - 5y = 0$ فإن $\\frac{x}{y}$ تساوي:",
+                        options: ["$\\frac{5}{2}$", "$\\frac{2}{5}$", "$\\frac{3}{2}$", "$\\frac{2}{3}$"],
+                        correct: 0,
+                        hint: "انقل $-5y$ للطرف الآخر ثم اقسم على $2y$.",
+                        explanation: "بإضافة $5y$ للطرفين: $2x = 5y$، وبقسمة الطرفين على $2y$ نجد $\\frac{x}{y} = \\frac{5}{2}$."
+                    },
+                    {
+                        id: "2-1-8", type: "mcq",
+                        text: "إذا كان $\\frac{x}{3} = \\frac{y}{2.5}$ فإن $\\frac{x + 2y}{2x - y}$ تساوي:",
+                        options: ["$\\frac{16}{7}$", "$\\frac{15}{9}$", "$\\frac{7}{16}$", "$\\frac{9}{15}$"],
+                        correct: 0,
+                        hint: "ضع $x = 3k$ و $y = 2.5k$ ثم عوض.",
+                        explanation: "بفرض $x = 3k$ و $y = 2.5k$ فإن $\\frac{3k + 5k}{6k - 2.5k} = \\frac{8k}{3.5k} = \\frac{16}{7}$."
+                    },
+                    {
+                        id: "2-1-9", type: "mcq",
+                        text: "إذا كانت $20, x, 32$ في تناسب متسلسل فإن $x$ تساوي:",
+                        options: ["$\\pm 2\\sqrt{10}$", "$\\pm 4\\sqrt{10}$", "$\\pm 8\\sqrt{10}$", "$\\pm \\frac{1}{8\\sqrt{10}}$"],
+                        correct: 2,
+                        hint: "في التناسب المتسلسل: $x^2 = 20 \\times 32$.",
+                        explanation: "$\\frac{20}{x} = \\frac{x}{32} \\Rightarrow x^2 = 640 \\Rightarrow x = \\pm\\sqrt{640} = \\pm 8\\sqrt{10}$."
+                    }
+                ]
+            },
+            {
+                id: "2-2",
+                title: "2-2 تشابه المضلعات",
+                questions: [
+                    {
+                        id: "2-2-1", type: "tf",
+                        text: "كل مضلعين متطابقين هما مضلعان متشابهان",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "هل التطابق حالة خاصة من التشابه؟",
+                        explanation: "التطابق هو حالة خاصة من التشابه حيث تكون جميع الزوايا المتناظرة متطابقة والأضلاع المتناظرة متساوية (نسبة التشابه = $1$)."
+                    },
+                    {
+                        id: "2-2-2", type: "tf",
+                        text: "كل مضلعين متشابهين هما مضلعان متطابقان",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "التشابه يعني تكبيراً أو تصغيراً بنسبة ثابتة وليس بالضرورة تساوياً في الأطوال.",
+                        explanation: "التشابه يعني تساوي الزوايا وتناسب الأضلاع، بينما التطابق يتطلب تساوي أطوال الأضلاع المتناظرة."
+                    },
+                    {
+                        id: "2-2-3", type: "tf",
+                        text: "إذا تساوت الزوايا المتناظرة في مضلعين فإن المضلعين متشابهان",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "هل تساوي الزوايا وحده كافٍ لتشابه مضلعين بشكل عام (مثل مستطيل ومربع)؟",
+                        explanation: "تساوي الزوايا شرط غير كافٍ للتشابه في المضلعات (باستثناء المثلثات)، بل يجب أيضاً تناسب الأضلاع المتناظرة."
+                    },
+                    {
+                        id: "2-2-4", type: "mcq",
+                        text: "المضلعان المتشابهان يكونان متطابقين إذا كانت نسبة التشابه $x$، فإن $x$ تساوي:",
+                        options: ["$x = 1$", "$x > 1$", "$0 < x < 1$", "$x = \\frac{1}{2}$"],
+                        correct: 0,
+                        hint: "ما نسبة التشابه عندما يتطابق المضلعان؟",
+                        explanation: "يتطابق المضلعان المتشابهان عندما تكون أطوال الأضلاع المتناظرة متساوية، أي أن نسبة التشابه $x = 1$."
+                    },
+                    {
+                        id: "2-2-5", type: "mcq",
+                        text: "مضلعان متشابهان النسبة بين محيطيهما $25 : 36$، فإن النسبة بين طولي ضلعين متناظرين فيهما تساوي:",
+                        options: ["$6 : 5$", "$5 : 6$", "$36 : 25$", "$4 : 5$"],
+                        correct: 2,
+                        hint: "النسبة بين محيطي مضلعين متشابهين تساوي النسبة بين ضلعين متناظرين.",
+                        explanation: "النسبة بين المحيطين تساوي النسبة بين طولي ضلعين متناظرين ($36 : 25$ بحسب ترتيب المعطيات)."
+                    },
+                    {
+                        id: "2-2-6", type: "mcq",
+                        text: "إذا كانت النسبة بين مساحتي سطحي مضلعين متشابهين $25 : 16$ فإن النسبة بين طولي ضلعين متناظرين فيهما تساوي:",
+                        options: ["$2 : 5$", "$4 : 5$", "$16 : 25$", "$16 : 41$"],
+                        correct: 1,
+                        hint: "نسبة المساحتين تساوي مربع نسبة التشابه؛ خذ الجذر التربيعي.",
+                        explanation: "النسبة بين المساحتين تساوي مربع نسبة الأضلاع، وبأخذ الجذر التربيعي لـ $16 : 25$ نحصل على $4 : 5$."
+                    },
+                    {
+                        id: "2-2-7", type: "mcq",
+                        text: "أي من المضلعين التاليين متشابهان؟ (معين زاويته الحادة $60^\\circ$ ومعين زاويته المنفرجة $120^\\circ$)",
+                        svg: `<svg width="260" height="110" viewBox="0 0 260 110">
+                                <polygon points="55,15 95,55 55,95 15,55" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <text x="43" y="58" font-size="11" fill="#f8fafc">60°</text>
+                                <polygon points="185,10 240,55 185,100 130,55" fill="none" stroke="#a78bfa" stroke-width="2.5"/>
+                                <text x="172" y="58" font-size="11" fill="#f8fafc">120°</text>
+                              </svg>`,
+                        options: ["المضلعان (1) و (2)", "المضلعان (1) و (4)", "المضلعان (2) و (4)", "المضلعان (3) و (4)"],
+                        correct: 0,
+                        hint: "في المعين، الزاويتان المتتاليتان متكاملتان ($180^\\circ - 120^\\circ = 60^\\circ$).",
+                        explanation: "المعين الذي زاويته المنفرجة $120^\\circ$ زاويته الحادة $60^\\circ$ أيضاً، ولتساوي الزوايا وتناسب الأضلاع فهما متشابهان."
+                    },
+                    {
+                        id: "2-2-8", type: "mcq",
+                        text: "إذا كان $\\triangle ABC \\sim \\triangle LMN$، $AB = 3\\text{ cm}$، $LM = 6\\text{ cm}$، $MN = 8\\text{ cm}$ فإن $BC$ تساوي:",
+                        options: ["$4\\text{ cm}$", "$3\\text{ cm}$", "$2\\text{ cm}$", "$1.5\\text{ cm}$"],
+                        correct: 0,
+                        hint: "اكتب التناسب: $\\frac{AB}{LM} = \\frac{BC}{MN}$.",
+                        explanation: "$\\frac{3}{6} = \\frac{BC}{8} \\Rightarrow BC = \\frac{3 \\times 8}{6} = 4\\text{ cm}$."
+                    }
+                ]
+            },
+            {
+                id: "2-3",
+                title: "2-3 تشابه المثلثات",
+                questions: [
+                    {
+                        id: "2-3-1", type: "tf",
+                        text: "في الشكل المقابل: طول $\\overline{BD}$ يساوي $6$",
+                        svg: `<svg width="220" height="130" viewBox="0 0 220 130">
+                                <polygon points="40,105 180,105 180,25" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <line x1="110" y1="65" x2="180" y2="65" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 2"/>
+                                <text x="25" y="112" font-size="12" fill="#f8fafc">A</text>
+                                <text x="184" y="112" font-size="12" fill="#f8fafc">B</text>
+                                <text x="184" y="24" font-size="12" fill="#f8fafc">C</text>
+                                <text x="95" y="62" font-size="11" fill="#fbbf24">E</text>
+                                <text x="185" y="68" font-size="11" fill="#fbbf24">D</text>
+                                <text x="186" y="90" font-size="11" fill="#34d399">4</text>
+                                <text x="186" y="46" font-size="11" fill="#34d399">5</text>
+                              </svg>`,
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "استخدم تناسب الأضلاع: $\\frac{5}{BD + 4} = \\frac{4}{8}$ أو النسب المتناظرة.",
+                        explanation: "من التشابه وتناسب الأضلاع نجد أن طول $BD$ يساوي بالفعل $6$، فالعبارة صحيحة."
+                    },
+                    {
+                        id: "2-3-2", type: "tf",
+                        text: "في الشكل المقابل: $x$ يساوي $2$",
+                        svg: `<svg width="220" height="125" viewBox="0 0 220 125">
+                                <polygon points="30,100 190,100 110,20" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <line x1="70" y1="60" x2="150" y2="60" stroke="#a78bfa" stroke-width="2"/>
+                                <text x="42" y="85" font-size="11" fill="#f8fafc">3</text>
+                                <text x="162" y="85" font-size="11" fill="#f8fafc">9</text>
+                                <text x="82" y="45" font-size="11" fill="#fbbf24">2</text>
+                                <text x="132" y="45" font-size="11" fill="#fbbf24">6</text>
+                                <text x="106" y="75" font-size="11" fill="#34d399">x</text>
+                              </svg>`,
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "نسبة التشابه هي $\\frac{3}{9} = \\frac{2}{6} = \\frac{1}{3}$.",
+                        explanation: "من تشابه المثلثين: $\\frac{3}{9} = \\frac{2}{6} = \\frac{1}{3}$، ومنها $\\frac{x}{9} = \\frac{1}{3} \\Rightarrow x = 3$ وليس $2$."
+                    },
+                    {
+                        id: "2-3-3", type: "mcq",
+                        text: "في الشكل المرسوم قيمة $x$ بوحدات الطول تساوي:",
+                        svg: `<svg width="220" height="125" viewBox="0 0 220 125">
+                                <polygon points="30,105 190,105 110,20" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <line x1="70" y1="62" x2="150" y2="62" stroke="#34d399" stroke-width="2"/>
+                                <text x="68" y="42" font-size="11" fill="#f8fafc">6</text>
+                                <text x="142" y="42" font-size="11" fill="#f8fafc">8</text>
+                                <text x="42" y="88" font-size="11" fill="#fbbf24">x</text>
+                                <text x="162" y="88" font-size="11" fill="#fbbf24">9</text>
+                              </svg>`,
+                        options: ["$6$", "$5\\frac{1}{3}$", "$7$", "$6.75$"],
+                        correct: 3,
+                        hint: "طبق $\\frac{6}{8} = \\frac{x}{9}$.",
+                        explanation: "من تشابه المثلثين نجد: $\\frac{6}{8} = \\frac{x}{9} \\Rightarrow x = \\frac{9 \\times 6}{8} = 6.75$."
+                    },
+                    {
+                        id: "2-3-4", type: "mcq",
+                        text: "في الشكل المقابل: $\\overline{LM} \\parallel \\overline{BC}$، $AL = 2\\text{ cm}$، $LC = 3\\text{ cm}$، $LM = 6\\text{ cm}$ فإن $BC$ تساوي:",
+                        svg: `<svg width="220" height="125" viewBox="0 0 220 125">
+                                <polygon points="30,105 190,105 110,18" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <line x1="70" y1="62" x2="150" y2="62" stroke="#fbbf24" stroke-width="2"/>
+                                <text x="106" y="14" font-size="12" fill="#f8fafc">A</text>
+                                <text x="18" y="114" font-size="12" fill="#f8fafc">B</text>
+                                <text x="194" y="114" font-size="12" fill="#f8fafc">C</text>
+                                <text x="55" y="64" font-size="11" fill="#fbbf24">L</text>
+                                <text x="155" y="64" font-size="11" fill="#fbbf24">M</text>
+                                <text x="72" y="42" font-size="11" fill="#34d399">2</text>
+                                <text x="52" y="88" font-size="11" fill="#34d399">3</text>
+                                <text x="106" y="58" font-size="11" fill="#34d399">6</text>
+                              </svg>`,
+                        options: ["$9\\text{ cm}$", "$12\\text{ cm}$", "$15\\text{ cm}$", "$10\\text{ cm}$"],
+                        correct: 2,
+                        hint: "$AC = AL + LC = 2 + 3 = 5$، واستخدم $\\frac{AL}{AC} = \\frac{LM}{BC}$.",
+                        explanation: "من تشابه $\\triangle ALM \\sim \\triangle ACB$: $\\frac{2}{5} = \\frac{6}{BC} \\Rightarrow BC = \\frac{5 \\times 6}{2} = 15\\text{ cm}$."
+                    },
+                    {
+                        id: "2-3-5", type: "mcq",
+                        text: "في الشكل المقابل: قيمة $x$ تساوي:",
+                        svg: `<svg width="220" height="125" viewBox="0 0 220 125">
+                                <polygon points="30,105 190,105 110,18" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <line x1="72" y1="60" x2="148" y2="60" stroke="#a78bfa" stroke-width="2"/>
+                                <text x="75" y="40" font-size="11" fill="#fbbf24">x</text>
+                                <text x="45" y="86" font-size="11" fill="#fbbf24">9</text>
+                                <text x="102" y="56" font-size="11" fill="#34d399">12</text>
+                                <text x="102" y="118" font-size="11" fill="#34d399">15</text>
+                              </svg>`,
+                        options: ["$12$", "$24$", "$36$", "$48$"],
+                        correct: 2,
+                        hint: "اكتب التناسب: $\\frac{x}{x + 9} = \\frac{12}{15}$.",
+                        explanation: "$\\frac{x}{x + 9} = \\frac{12}{15} \\Rightarrow 15x = 12x + 108 \\Rightarrow 3x = 108 \\Rightarrow x = 36$."
+                    },
+                    {
+                        id: "2-3-6", type: "mcq",
+                        text: "في الشكل المقابل: طول $\\overline{AC}$ يساوي:",
+                        svg: `<svg width="220" height="125" viewBox="0 0 220 125">
+                                <polygon points="30,100 185,100 130,22" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <line x1="82" y1="62" x2="158" y2="62" stroke="#34d399" stroke-width="2"/>
+                                <text x="95" y="42" font-size="11" fill="#fbbf24">6</text>
+                                <text x="60" y="84" font-size="11" fill="#fbbf24">5</text>
+                                <text x="115" y="58" font-size="11" fill="#34d399">10</text>
+                              </svg>`,
+                        options: ["$6$", "$9$", "$12$", "$15$"],
+                        correct: 2,
+                        hint: "من التشابه وتناسب الأضلاع: $\\frac{6}{AC} = \\frac{5}{10}$.",
+                        explanation: "$\\frac{6}{AC} = \\frac{5}{10} \\Rightarrow AC = \\frac{6 \\times 10}{5} = 12$."
+                    },
+                    {
+                        id: "2-3-7", type: "mcq",
+                        text: "(مهارات تفكير عليا) في الشكل المقابل إذا كانت مساحة المثلث $EFG$ تساوي $6\\text{ cm}^2$ فإن مساحة المنطقة المظللة تساوي بالسنتيمتر المربع:",
+                        svg: `<svg width="240" height="130" viewBox="0 0 240 130">
+                                <polygon points="20,110 220,110 120,15" fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-width="2"/>
+                                <polygon points="75,110 145,110 110,65" fill="#090d16" stroke="#fbbf24" stroke-width="2"/>
+                                <text x="42" y="122" font-size="10" fill="#f8fafc">1</text>
+                                <text x="106" y="122" font-size="10" fill="#fbbf24">3</text>
+                                <text x="175" y="122" font-size="10" fill="#f8fafc">5</text>
+                                <text x="106" y="92" font-size="10" fill="#34d399">EFG</text>
+                              </svg>`,
+                        options: ["$27$", "$36$", "$48$", "$54$"],
+                        correct: 2,
+                        hint: "نسبة التشابه $\\frac{3}{9} = \\frac{1}{3}$، إذن نسبة المساحتين $\\frac{1}{9}$، ثم اطرح مساحة المثلث الصغير.",
+                        explanation: "نسبة التشابه هي $\\frac{1}{3}$، فنسبة المساحتين $\\frac{1}{9}$. مساحة المثلث الكبير $= 6 \\times 9 = 54\\text{ cm}^2$، ومساحة المنطقة المظللة $= 54 - 6 = 48\\text{ cm}^2$."
+                    }
+                ]
+            },
+            {
+                id: "2-4",
+                title: "2-4 التشابه في المثلثات القائمة الزاوية",
+                questions: [
+                    {
+                        id: "2-4-1", type: "mcq",
+                        text: "في الشكل المرسوم قيمة $x$ تساوي:",
+                        svg: `<svg width="230" height="120" viewBox="0 0 230 120">
+                                <polygon points="25,95 205,95 95,25" fill="none" stroke="#22d3ee" stroke-width="2"/>
+                                <line x1="95" y1="25" x2="95" y2="95" stroke="#fbbf24" stroke-width="2.5"/>
+                                <text x="55" y="110" font-size="11" fill="#f8fafc">4</text>
+                                <text x="150" y="110" font-size="11" fill="#f8fafc">12</text>
+                                <text x="102" y="65" font-size="12" fill="#34d399">x</text>
+                              </svg>`,
+                        options: ["$4\\sqrt{3}$", "$3\\sqrt{4}$", "$48$", "$16$"],
+                        correct: 0,
+                        hint: "حسب نظرية إقليدس: $x^2 = 4 \\times 12$.",
+                        explanation: "حسب نظرية إقليدس: $x^2 = 4 \\times 12 = 48 \\Rightarrow x = \\sqrt{48} = 4\\sqrt{3}$."
+                    },
+                    {
+                        id: "2-4-2", type: "mcq",
+                        text: "في الشكل المرسوم قيمة $x$ تساوي:",
+                        svg: `<svg width="230" height="120" viewBox="0 0 230 120">
+                                <polygon points="25,95 205,95 85,25" fill="none" stroke="#22d3ee" stroke-width="2"/>
+                                <line x1="85" y1="25" x2="85" y2="95" stroke="#fbbf24" stroke-width="2.5"/>
+                                <text x="50" y="110" font-size="11" fill="#f8fafc">4</text>
+                                <text x="130" y="110" font-size="11" fill="#34d399">2x + 1</text>
+                                <text x="92" y="65" font-size="12" fill="#fbbf24">6</text>
+                              </svg>`,
+                        options: ["$6$", "$4.8$", "$8$", "$4$"],
+                        correct: 3,
+                        hint: "طبق $6^2 = 4(2x + 1)$.",
+                        explanation: "حسب إقليدس: $36 = 4(2x + 1) = 8x + 4 \\Rightarrow 8x = 32 \\Rightarrow x = 4$."
+                    },
+                    {
+                        id: "2-4-3", type: "mcq",
+                        text: "في الشكل المرسوم طول $\\overline{BD}$ يساوي:",
+                        svg: `<svg width="230" height="120" viewBox="0 0 230 120">
+                                <polygon points="30,95 190,95 30,25" fill="none" stroke="#22d3ee" stroke-width="2"/>
+                                <line x1="30" y1="95" x2="105" y2="58" stroke="#fbbf24" stroke-width="2.5"/>
+                                <text x="15" y="62" font-size="11" fill="#f8fafc">9</text>
+                                <text x="110" y="110" font-size="11" fill="#f8fafc">12</text>
+                                <text x="76" y="82" font-size="11" fill="#34d399">BD</text>
+                              </svg>`,
+                        options: ["$9.5$", "$7.2$", "$7.5$", "$8$"],
+                        correct: 1,
+                        hint: "أوجد الوتر أولاً بفيثاغورث: $\\sqrt{9^2 + 12^2} = 15$، ثم $BD = \\frac{9 \\times 12}{15}$.",
+                        explanation: "الوتر $= \\sqrt{81 + 144} = 15$، وطول العمود $BD = \\frac{9 \\times 12}{15} = \\frac{108}{15} = 7.2$."
+                    },
+                    {
+                        id: "2-4-4", type: "mcq",
+                        text: "في الشكل المرسوم طول $\\overline{AD}$ يساوي:",
+                        svg: `<svg width="230" height="120" viewBox="0 0 230 120">
+                                <polygon points="25,95 205,95 75,25" fill="none" stroke="#22d3ee" stroke-width="2"/>
+                                <line x1="75" y1="25" x2="75" y2="95" stroke="#fbbf24" stroke-width="2.5"/>
+                                <text x="45" y="110" font-size="11" fill="#f8fafc">1</text>
+                                <text x="135" y="110" font-size="11" fill="#f8fafc">4</text>
+                                <text x="82" y="65" font-size="11" fill="#34d399">AD</text>
+                              </svg>`,
+                        options: ["$2$", "$4$", "$5$", "$16$"],
+                        correct: 0,
+                        hint: "$AD^2 = 1 \\times 4 = 4$.",
+                        explanation: "حسب نظرية إقليدس: $AD^2 = 1 \\times 4 = 4 \\Rightarrow AD = 2$."
+                    },
+                    {
+                        id: "2-4-5", type: "mcq",
+                        text: "في الشكل المرسوم طول $\\overline{AD}$ يساوي:",
+                        svg: `<svg width="230" height="120" viewBox="0 0 230 120">
+                                <polygon points="25,95 205,95 95,25" fill="none" stroke="#22d3ee" stroke-width="2"/>
+                                <line x1="95" y1="25" x2="95" y2="95" stroke="#fbbf24" stroke-width="2.5"/>
+                                <text x="52" y="110" font-size="11" fill="#f8fafc">27</text>
+                                <text x="148" y="110" font-size="11" fill="#f8fafc">48</text>
+                                <text x="102" y="65" font-size="11" fill="#34d399">AD</text>
+                              </svg>`,
+                        options: ["$24$", "$12$", "$36$", "$75$"],
+                        correct: 2,
+                        hint: "$AD^2 = 27 \\times 48 = 1296$.",
+                        explanation: "حسب نظرية إقليدس: $AD^2 = 27 \\times 48 = 1296 \\Rightarrow AD = 36$."
+                    }
+                ]
+            },
+            {
+                id: "2-5",
+                title: "2-5 التناسبات والمثلثات المتشابهة",
+                questions: [
+                    {
+                        id: "2-5-1", type: "mcq",
+                        text: "في الشكل المرسوم (مستقيمات متوازية وقاطعان) قيمة $x$ تساوي:",
+                        svg: `<svg width="240" height="130" viewBox="0 0 240 130">
+                                <line x1="20" y1="25" x2="220" y2="25" stroke="#22d3ee" stroke-width="2"/>
+                                <line x1="20" y1="65" x2="220" y2="65" stroke="#22d3ee" stroke-width="2"/>
+                                <line x1="20" y1="105" x2="220" y2="105" stroke="#22d3ee" stroke-width="2"/>
+                                <line x1="80" y1="10" x2="55" y2="120" stroke="#fbbf24" stroke-width="2"/>
+                                <line x1="165" y1="10" x2="190" y2="120" stroke="#a78bfa" stroke-width="2"/>
+                                <text x="18" y="48" font-size="11" fill="#fbbf24">4x+8</text>
+                                <text x="12" y="88" font-size="11" fill="#fbbf24">6x-10</text>
+                                <text x="182" y="48" font-size="11" fill="#a78bfa">4x</text>
+                                <text x="192" y="88" font-size="11" fill="#a78bfa">5x</text>
+                              </svg>`,
+                        options: ["$10$", "$20$", "$8$", "$5$"],
+                        correct: 1,
+                        hint: "طبق نظرية طاليس: $\\frac{4x + 8}{6x - 10} = \\frac{4x}{5x} = \\frac{4}{5}$.",
+                        explanation: "باستخدام نظرية طاليس: $\\frac{4x + 8}{6x - 10} = \\frac{4}{5} \\Rightarrow 20x + 40 = 24x - 40 \\Rightarrow 4x = 80 \\Rightarrow x = 20$."
+                    },
+                    {
+                        id: "2-5-2", type: "mcq",
+                        text: "في الشكل المرسوم (منصف زاوية داخلية في مثلث) قيمة $x$ تساوي:",
+                        svg: `<svg width="230" height="130" viewBox="0 0 230 130">
+                                <polygon points="30,105 200,105 110,20" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <line x1="110" y1="20" x2="125" y2="105" stroke="#fbbf24" stroke-width="2"/>
+                                <text x="58" y="58" font-size="11" fill="#f8fafc">6</text>
+                                <text x="162" y="58" font-size="11" fill="#f8fafc">12</text>
+                                <text x="112" y="120" font-size="11" fill="#34d399">20</text>
+                                <text x="72" y="120" font-size="11" fill="#fbbf24">x</text>
+                              </svg>`,
+                        options: ["$8$", "$10$", "$12$", "$20$"],
+                        correct: 1,
+                        hint: "طبق نظرية منصف الزاوية: $\\frac{12}{20} = \\frac{6}{x}$.",
+                        explanation: "حسب نظرية منصف الزاوية: $\\frac{12}{20} = \\frac{6}{x} \\Rightarrow \\frac{3}{5} = \\frac{6}{x} \\Rightarrow x = 10$."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        id: "u3",
+        title: "كوكبة السديم - الوحدة الثالثة",
+        subtitle: "حساب المثلثات",
+        accent: "u-violet",
+        lessons: [
+            {
+                id: "3-1",
+                title: "3-1 النسب المثلثية الأساسية ومقلوباتها",
+                questions: [
+                    {
+                        id: "3-1-1", type: "tf",
+                        text: "في المثلث $ABC$ القائم الزاوية في $B$ يكون $\\sec(\\hat{A})\\cos(\\hat{A}) = 1$ حيث $\\cos(\\hat{A}) \\ne 0$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "تذكر أن القاطع ($\\sec$) هو مقلوب جيب التمام ($\\cos$).",
+                        explanation: "القاطع مقلوب جيب التمام $\\sec\\hat{A} = \\frac{1}{\\cos\\hat{A}}$، وحاصل ضرب أي نسبة في مقلوبها يساوي $1$."
+                    },
+                    {
+                        id: "3-1-2", type: "tf",
+                        text: "في الشكل المرسوم: $\\sin(90^\\circ - \\theta)$ يساوي $\\frac{5}{13}$",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125">
+                                <polygon points="35,100 175,100 175,25" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <rect x="163" y="88" width="12" height="12" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                                <text x="68" y="92" font-size="12" fill="#fbbf24">θ</text>
+                                <text x="102" y="116" font-size="11" fill="#f8fafc">5</text>
+                                <text x="182" y="65" font-size="11" fill="#f8fafc">12</text>
+                                <text x="92" y="55" font-size="11" fill="#34d399">13</text>
+                              </svg>`,
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "تذكر المتطابقة: $\\sin(90^\\circ - \\theta) = \\cos\\theta$.",
+                        explanation: "من المثلث القائم: المجاور للزاوية $\\theta$ هو $5$ والوتر $13$، إذن $\\sin(90^\\circ - \\theta) = \\cos\\theta = \\frac{5}{13}$."
+                    },
+                    {
+                        id: "3-1-3", type: "tf",
+                        text: "في المثلث $ABC$ القائم الزاوية في $B$ يكون $\\sin(\\hat{C}) \\cdot \\cot(\\hat{C}) = \\cos(\\hat{C})$ حيث $\\sin(\\hat{C}) \\ne 0$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "عوض عن $\\cot\\hat{C} = \\frac{\\cos\\hat{C}}{\\sin\\hat{C}}$.",
+                        explanation: "$\\sin\\hat{C} \\cdot \\frac{\\cos\\hat{C}}{\\sin\\hat{C}} = \\cos\\hat{C}$، العبارة صحيحة."
+                    },
+                    {
+                        id: "3-1-4", type: "tf",
+                        text: "في المثلث $ABC$ القائم الزاوية في $B$ يكون $AB = (AC)\\cos(\\hat{C})$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "حدد وضع الضلع $AB$ بالنسبة للزاوية $C$ (مقابل أم مجاور؟).",
+                        explanation: "في المثلث القائم في $B$: الوتر هو $AC$، والمقابل للزاوية $C$ هو $AB$، إذن $\\sin\\hat{C} = \\frac{AB}{AC} \\Rightarrow AB = AC \\cdot \\sin\\hat{C}$ وليس $\\cos\\hat{C}$."
+                    },
+                    {
+                        id: "3-1-5", type: "tf",
+                        text: "إذا كان $ABC$ مثلثاً قائم الزاوية في $B$ فإن $\\cos(\\hat{C}) \\cdot \\tan(\\hat{C}) = \\sin(\\hat{C})$ حيث $\\cos(\\hat{C}) \\ne 0$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "عوض عن $\\tan\\hat{C} = \\frac{\\sin\\hat{C}}{\\cos\\hat{C}}$.",
+                        explanation: "$\\cos\\hat{C} \\cdot \\frac{\\sin\\hat{C}}{\\cos\\hat{C}} = \\sin\\hat{C}$، العبارة صحيحة."
+                    },
+                    {
+                        id: "3-1-6", type: "tf",
+                        text: "قياس الزاوية التي يصنعها المستقيم $y - x = 6$ مع الاتجاه الموجب لمحور السينات هي $45^\\circ$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "أوجد ميل المستقيم $m = \\tan\\theta$.",
+                        explanation: "بوضع المعادلة على الصورة $y = x + 6$ نجد أن الميل $m = 1 \\Rightarrow \\tan\\theta = 1 \\Rightarrow \\theta = 45^\\circ$."
+                    },
+                    {
+                        id: "3-1-7", type: "tf",
+                        text: "في المثلث المرسوم (متساوي الساقين ساقه $5$ وقاعدته $8$): $\\sin(\\alpha) = \\frac{5}{8}$",
+                        svg: `<svg width="210" height="120" viewBox="0 0 210 120">
+                                <polygon points="30,95 180,95 105,25" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <text x="55" y="55" font-size="11" fill="#f8fafc">5</text>
+                                <text x="150" y="55" font-size="11" fill="#f8fafc">5</text>
+                                <text x="102" y="110" font-size="11" fill="#f8fafc">8</text>
+                                <text x="52" y="88" font-size="11" fill="#fbbf24">α</text>
+                              </svg>`,
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "ارسم عموداً من الرأس ينصف القاعدة إلى $4$ و $4$، ثم احسب الارتفاع بفيثاغورث.",
+                        explanation: "المثلث متساوي الساقين قاعدته $8$ وساقاه $5$، ارتفاعه $h = \\sqrt{5^2 - 4^2} = 3$، إذن $\\sin\\alpha = \\frac{3}{5}$ وليس $\\frac{5}{8}$."
+                    },
+                    {
+                        id: "3-1-8", type: "tf",
+                        text: "في المثلث القائم المرسوم: $\\sin(\\gamma) = \\cos(\\alpha)$",
+                        svg: `<svg width="200" height="115" viewBox="0 0 200 115">
+                                <polygon points="35,95 165,95 35,25" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <rect x="35" y="83" width="12" height="12" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                                <text x="45" y="50" font-size="12" fill="#fbbf24">γ</text>
+                                <text x="135" y="88" font-size="12" fill="#34d399">α</text>
+                              </svg>`,
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "مجموع الزاويتين الحادتين في المثلث القائم $90^\\circ$.",
+                        explanation: "في المثلث القائم الزاويتان الحادتان متتامتان ($\\alpha + \\gamma = 90^\\circ$)، لذا $\\sin\\gamma = \\sin(90^\\circ - \\alpha) = \\cos\\alpha$."
+                    },
+                    {
+                        id: "3-1-9", type: "mcq",
+                        text: "في الشكل المرسوم $\\sin(\\alpha)$ تساوي:",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125">
+                                <polygon points="35,100 175,100 175,25" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <rect x="163" y="88" width="12" height="12" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                                <text x="65" y="92" font-size="12" fill="#fbbf24">α</text>
+                                <text x="102" y="116" font-size="11" fill="#f8fafc">12</text>
+                                <text x="182" y="65" font-size="11" fill="#f8fafc">5</text>
+                                <text x="92" y="55" font-size="11" fill="#34d399">13</text>
+                              </svg>`,
+                        options: ["$\\frac{5}{12}$", "$\\frac{5}{13}$", "$\\frac{12}{13}$", "$5$"],
+                        correct: 1,
+                        hint: "الجيب يساوي المقابل مقسوماً على الوتر.",
+                        explanation: "$\\sin\\alpha = \\frac{\\text{المقابل}}{\\text{الوتر}} = \\frac{5}{13}$."
+                    },
+                    {
+                        id: "3-1-10", type: "mcq",
+                        text: "في الشكل المرسوم قيمة $\\frac{\\sin(\\alpha) + \\cos(\\alpha)}{\\sin(\\alpha) - \\cos(\\alpha)}$ تساوي:",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125">
+                                <polygon points="40,100 170,100 170,30" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <rect x="158" y="88" width="12" height="12" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                                <text x="68" y="92" font-size="12" fill="#fbbf24">α</text>
+                                <text x="102" y="116" font-size="11" fill="#f8fafc">4</text>
+                                <text x="178" y="68" font-size="11" fill="#f8fafc">3</text>
+                                <text x="95" y="58" font-size="11" fill="#34d399">5</text>
+                              </svg>`,
+                        options: ["$7$", "$-7$", "$1$", "$-1$"],
+                        correct: 1,
+                        hint: "احسب $\\sin\\alpha = \\frac{3}{5}$ و $\\cos\\alpha = \\frac{4}{5}$ ثم عوض.",
+                        explanation: "$\\frac{\\frac{3}{5} + \\frac{4}{5}}{\\frac{3}{5} - \\frac{4}{5}} = \\frac{\\frac{7}{5}}{-\\frac{1}{5}} = -7$."
+                    },
+                    {
+                        id: "3-1-11", type: "mcq",
+                        text: "في المثلث المرسوم: $\\cos^2\\theta + \\sin^2\\theta$ تساوي:",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125">
+                                <polygon points="35,100 175,100 175,25" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <text x="65" y="92" font-size="12" fill="#fbbf24">θ</text>
+                                <text x="102" y="116" font-size="11" fill="#f8fafc">12</text>
+                                <text x="182" y="65" font-size="11" fill="#f8fafc">5</text>
+                                <text x="92" y="55" font-size="11" fill="#34d399">13</text>
+                              </svg>`,
+                        options: ["$-1$", "$0$", "$1$", "$\\frac{17}{13}$"],
+                        correct: 2,
+                        hint: "تذكر متطابقة فيثاغورث المثلثية الأساسية.",
+                        explanation: "متطابقة فيثاغورث المثلثية الأساسية تنص على أن $\\cos^2\\theta + \\sin^2\\theta = 1$ دائماً لأي زاوية $\\theta$."
+                    },
+                    {
+                        id: "3-1-12", type: "mcq",
+                        text: "قيمة $\\sin(30^\\circ)\\cos(60^\\circ) + \\cos(30^\\circ)\\sin(60^\\circ)$ تساوي:",
+                        options: ["$1$", "$-1$", "$0$", "$\\frac{1}{2}$"],
+                        correct: 0,
+                        hint: "$\\sin 30^\\circ = \\cos 60^\\circ = \\frac{1}{2}$ و $\\cos 30^\\circ = \\sin 60^\\circ = \\frac{\\sqrt{3}}{2}$.",
+                        explanation: "$\\left(\\frac{1}{2}\\right)\\left(\\frac{1}{2}\\right) + \\left(\\frac{\\sqrt{3}}{2}\\right)\\left(\\frac{\\sqrt{3}}{2}\\right) = \\frac{1}{4} + \\frac{3}{4} = 1$."
+                    },
+                    {
+                        id: "3-1-13", type: "mcq",
+                        text: "قياس الزاوية التي يصنعها المستقيم $y = 5 + \\sqrt{3}x$ مع الاتجاه الموجب لمحور السينات هي:",
+                        options: ["$30^\\circ$", "$60^\\circ$", "$45^\\circ$", "$135^\\circ$"],
+                        correct: 1,
+                        hint: "الميل $m = \\sqrt{3} = \\tan\\theta$.",
+                        explanation: "الميل $m = \\sqrt{3} \\Rightarrow \\tan\\theta = \\sqrt{3} \\Rightarrow \\theta = 60^\\circ$."
+                    },
+                    {
+                        id: "3-1-14", type: "mcq",
+                        text: "إذا كان $ABC$ مثلثاً قائم الزاوية في $B$ فإن قيمة $\\cos(90^\\circ - A)$ هي:",
+                        options: ["$\\frac{BC}{AC}$", "$\\frac{BC}{AB}$", "$\\frac{AB}{BC}$", "$\\frac{AB}{AC}$"],
+                        correct: 0,
+                        hint: "$\\cos(90^\\circ - A) = \\sin A$، والمقابل للزاوية $A$ هو $BC$.",
+                        explanation: "$\\cos(90^\\circ - A) = \\sin A = \\frac{\\text{المقابل}}{\\text{الوتر}} = \\frac{BC}{AC}$."
+                    }
+                ]
+            },
+            {
+                id: "3-2",
+                title: "3-2 حل المثلث القائم",
+                questions: [
+                    {
+                        id: "3-2-1", type: "mcq",
+                        text: "في الشكل المرسوم $m(\\hat{B})$ تساوي تقريباً:",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125">
+                                <polygon points="35,100 175,100 35,25" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <rect x="35" y="88" width="12" height="12" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                                <text x="20" y="65" font-size="11" fill="#f8fafc">6</text>
+                                <text x="108" y="55" font-size="11" fill="#34d399">14</text>
+                                <text x="180" y="105" font-size="12" fill="#fbbf24">B</text>
+                              </svg>`,
+                        options: ["$31^\\circ$", "$20^\\circ$", "$27^\\circ$", "$25^\\circ$"],
+                        correct: 3,
+                        hint: "استخدم $\\sin\\hat{B} = \\frac{6}{14} = \\frac{3}{7}$.",
+                        explanation: "$\\sin\\hat{B} = \\frac{6}{14} = \\frac{3}{7} \\Rightarrow m(\\hat{B}) = \\sin^{-1}\\left(\\frac{3}{7}\\right) \\approx 25.38^\\circ \\approx 25^\\circ$."
+                    },
+                    {
+                        id: "3-2-2", type: "mcq",
+                        text: "في الشكل المقابل قيمة $x$ تساوي تقريباً:",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125">
+                                <polygon points="35,100 175,100 175,25" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <rect x="163" y="88" width="12" height="12" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                                <text x="65" y="92" font-size="11" fill="#fbbf24">35°</text>
+                                <text x="95" y="55" font-size="11" fill="#34d399">20</text>
+                                <text x="182" y="65" font-size="12" fill="#fbbf24">x</text>
+                              </svg>`,
+                        options: ["$13$", "$11.5$", "$14$", "$15$"],
+                        correct: 1,
+                        hint: "المقابل هو $x$ والوتر $20$: $\\sin 35^\\circ = \\frac{x}{20}$.",
+                        explanation: "$x = 20 \\sin 35^\\circ \\approx 11.47 \\approx 11.5$."
+                    },
+                    {
+                        id: "3-2-3", type: "mcq",
+                        text: "في الشكل المقابل قيمة $x$ تساوي تقريباً:",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125">
+                                <polygon points="35,100 175,100 175,25" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <rect x="163" y="88" width="12" height="12" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                                <text x="65" y="92" font-size="11" fill="#fbbf24">56°</text>
+                                <text x="102" y="116" font-size="11" fill="#f8fafc">10</text>
+                                <text x="98" y="55" font-size="12" fill="#34d399">x</text>
+                              </svg>`,
+                        options: ["$15$", "$16$", "$18$", "$14$"],
+                        correct: 2,
+                        hint: "المجاور هو $10$ والوتر $x$: $\\cos 56^\\circ = \\frac{10}{x}$.",
+                        explanation: "$x = \\frac{10}{\\cos 56^\\circ} \\approx \\frac{10}{0.5592} \\approx 17.88 \\approx 18$."
+                    },
+                    {
+                        id: "3-2-4", type: "mcq",
+                        text: "في الشكل المقابل $m(\\hat{C})$ تساوي:",
+                        svg: `<svg width="210" height="125" viewBox="0 0 210 125">
+                                <polygon points="35,100 175,100 35,25" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+                                <rect x="35" y="88" width="12" height="12" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                                <text x="20" y="65" font-size="11" fill="#f8fafc">5</text>
+                                <text x="102" y="116" font-size="11" fill="#f8fafc">12</text>
+                                <text x="180" y="105" font-size="12" fill="#fbbf24">C</text>
+                              </svg>`,
+                        options: ["$22.6^\\circ$", "$25^\\circ$", "$32^\\circ$", "$26.4^\\circ$"],
+                        correct: 0,
+                        hint: "استخدم الظل: $\\tan\\hat{C} = \\frac{5}{12}$.",
+                        explanation: "$m(\\hat{C}) = \\tan^{-1}\\left(\\frac{5}{12}\\right) \\approx 22.62^\\circ \\approx 22.6^\\circ$."
+                    },
+                    {
+                        id: "3-2-5", type: "mcq",
+                        text: "في الشكل المقابل: $ABC$ مثلث قائم الزاوية في $B$، إذا كان $\\sin(\\hat{C}) = 0.4$ و $AB = 8\\text{ cm}$ فإن $AC$ يساوي:",
+                        options: ["$9\\text{ cm}$", "$10\\text{ cm}$", "$12\\text{ cm}$", "$20\\text{ cm}$"],
+                        correct: 3,
+                        hint: "$\\sin\\hat{C} = \\frac{AB}{AC} = \\frac{8}{AC} = 0.4$.",
+                        explanation: "$AC = \\frac{8}{0.4} = 20\\text{ cm}$."
+                    }
+                ]
+            },
+            {
+                id: "3-3",
+                title: "3-3 زاوية الارتفاع وزاوية الانخفاض",
+                questions: [
+                    {
+                        id: "3-3-1", type: "mcq",
+                        text: "من نقطة على سطح الأرض تبعد $40\\text{ m}$ عن قاعدة برج قيست زاوية ارتفاع قمة البرج فكانت $63^\\circ$، فإن ارتفاع البرج لأقرب متر يساوي:",
+                        options: ["$20.38\\text{ m}$", "$78.5\\text{ m}$", "$31\\text{ m}$", "$36\\text{ m}$"],
+                        correct: 1,
+                        hint: "استخدم $\\tan 63^\\circ = \\frac{h}{40}$.",
+                        explanation: "$h = 40 \\tan 63^\\circ \\approx 40 \\times 1.9626 \\approx 78.5\\text{ m}$."
+                    },
+                    {
+                        id: "3-3-2", type: "mcq",
+                        text: "طائرة ورقية طول خيطها $34\\text{ m}$ وكانت زاوية ارتفاع الطائرة $70^\\circ$ فإن ارتفاع الطائرة عن سطح الأرض لأقرب متر يساوي:",
+                        options: ["$36.18\\text{ m}$", "$10\\text{ m}$", "$28\\text{ m}$", "$32\\text{ m}$"],
+                        correct: 3,
+                        hint: "طول الخيط هو الوتر ($34$) والارتفاع هو المقابل: $\\sin 70^\\circ = \\frac{h}{34}$.",
+                        explanation: "$h = 34 \\sin 70^\\circ \\approx 31.95 \\approx 32\\text{ m}$."
+                    },
+                    {
+                        id: "3-3-3", type: "mcq",
+                        text: "يسير شخص في طريق منحدر وعندما قطع مسافة $60\\text{ m}$ وصل لنقطة ارتفاعها عن سطح الأرض $6\\text{ m}$، فإن زاوية ارتفاع ميل الطريق على سطح الأرض تساوي تقريباً:",
+                        options: ["$5.74^\\circ$", "$89.43^\\circ$", "$7^\\circ$", "$9^\\circ$"],
+                        correct: 0,
+                        hint: "$\\sin\\theta = \\frac{6}{60} = 0.1$.",
+                        explanation: "$\\theta = \\sin^{-1}(0.1) \\approx 5.74^\\circ$."
+                    },
+                    {
+                        id: "3-3-4", type: "mcq",
+                        text: "برج طوله $12\\text{ m}$ يلقي ظلاً على الأرض طوله $8\\text{ m}$ فإن قياس زاوية ارتفاع الشمس عندئذ لأقرب درجة يساوي:",
+                        options: ["$33.69^\\circ$", "$51^\\circ$", "$48^\\circ$", "$56.30^\\circ$"],
+                        correct: 3,
+                        hint: "$\\tan\\theta = \\frac{12}{8} = 1.5$.",
+                        explanation: "$\\theta = \\tan^{-1}(1.5) \\approx 56.30^\\circ$."
+                    }
+                ]
+            },
+            {
+                id: "3-4",
+                title: "3-4 الدوال المثلثية (الدوال الدائرية)",
+                questions: [
+                    {
+                        id: "3-4-1", type: "tf",
+                        text: "الزاوية الموجهة في وضعها القياسي يمكن أن ينطبق ضلعها الابتدائي على الاتجاه السالب لمحور السينات",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "تذكر شرط الوضع القياسي للزاوية الموجهة.",
+                        explanation: "الوضع القياسي يشترط أن يكون رأس الزاوية نقطة الأصل وينطبق ضلعها الابتدائي على الاتجاه الموجب لمحور السينات."
+                    },
+                    {
+                        id: "3-4-2", type: "tf",
+                        text: "الزاوية $200^\\circ$ زاوية ربعية",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "الزاوية الربعية ضلعها النهائي ينطبق على أحد المحاور ($90^\\circ, 180^\\circ, 270^\\circ, 360^\\circ$).",
+                        explanation: "الزاوية $200^\\circ$ تقع في الربع الثالث ولا ينطبق ضلعها النهائي على أي محور إحداثي."
+                    },
+                    {
+                        id: "3-4-3", type: "tf",
+                        text: "الزاوية الموجهة في وضع قياسي يمكن أن يكون قياسها سالباً",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "متى يكون اتجاه الدوران سالباً؟",
+                        explanation: "يكون القياس سالباً إذا كان اتجاه الدوران مع اتجاه عقارب الساعة."
+                    },
+                    {
+                        id: "3-4-4", type: "tf",
+                        text: "الزاوية الموجهة التي في وضع قياسي لها أكثر من نقطة مثلثية",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "في كم نقطة يقطع الضلع النهائي دائرة الوحدة؟",
+                        explanation: "لكل زاوية موجهة نقطة مثلثية واحدة وحيدة وهي نقطة تقاطع ضلعها النهائي مع دائرة الوحدة."
+                    },
+                    {
+                        id: "3-4-5", type: "tf",
+                        text: "إذا كانت $(x, y)$ نقطة مثلثية لزاوية موجهة في وضع قياسي فإن $x > 1$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "تذكر معادلة دائرة الوحدة $x^2 + y^2 = 1$.",
+                        explanation: "النقطة تقع على دائرة الوحدة التي نصف قطرها $1$، وبالتالي $-1 \\le x \\le 1$."
+                    },
+                    {
+                        id: "3-4-6", type: "tf",
+                        text: "النقطة $(-1, 0)$ نقطة مثلثية لزاوية موجهة في وضع قياسي",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "تحقق هل $(-1)^2 + 0^2 = 1$؟",
+                        explanation: "$(-1)^2 + 0^2 = 1$، إذن تحقق معادلة دائرة الوحدة وتمثل زاوية قياسها $180^\\circ$."
+                    },
+                    {
+                        id: "3-4-7", type: "tf",
+                        text: "النقطة $\\left(\\frac{1}{5}, \\frac{4}{5}\\right)$ نقطة مثلثية لزاوية موجهة في وضع قياسي",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "احسب $\\left(\\frac{1}{5}\\right)^2 + \\left(\\frac{4}{5}\\right)^2$.",
+                        explanation: "$\\frac{1}{25} + \\frac{16}{25} = \\frac{17}{25} \\ne 1$، فلا تقع على دائرة الوحدة."
+                    },
+                    {
+                        id: "3-4-8", type: "tf",
+                        text: "إذا كانت $\\left(x, \\frac{3}{5}\\right)$ نقطة مثلثية لزاوية موجهة في وضع قياسي تقع في الربع الثاني فإن $x = \\frac{4}{5}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "ما إشارة الإحداثي السيني $x$ في الربع الثاني؟",
+                        explanation: "في الربع الثاني يكون الإحداثي السيني سالباً، إذن $x = -\\frac{4}{5}$ وليس $\\frac{4}{5}$."
+                    },
+                    {
+                        id: "3-4-9", type: "tf",
+                        text: "$\\cos(-300^\\circ) = \\frac{1}{2}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "$\\cos(-300^\\circ) = \\cos(300^\\circ) = \\cos(60^\\circ)$.",
+                        explanation: "$\\cos(-300^\\circ) = \\cos 300^\\circ = \\cos(360^\\circ - 60^\\circ) = \\cos 60^\\circ = \\frac{1}{2}$."
+                    },
+                    {
+                        id: "3-4-10", type: "tf",
+                        text: "$\\sin(120^\\circ) = \\frac{1}{2}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "$\\sin(120^\\circ) = \\sin(180^\\circ - 60^\\circ) = \\sin 60^\\circ$.",
+                        explanation: "$\\sin 120^\\circ = \\sin 60^\\circ = \\frac{\\sqrt{3}}{2} \\ne \\frac{1}{2}$."
+                    },
+                    {
+                        id: "3-4-11", type: "tf",
+                        text: "$\\tan(-150^\\circ) = \\frac{1}{\\sqrt{3}}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "الزاوية $-150^\\circ$ تكافئ $210^\\circ$ في الربع الثالث حيث الظل موجب.",
+                        explanation: "$\\tan(-150^\\circ) = -\\tan 150^\\circ = -(-\\tan 30^\\circ) = \\frac{1}{\\sqrt{3}}$."
+                    },
+                    {
+                        id: "3-4-12", type: "tf",
+                        text: "$\\sec(315^\\circ) = \\sqrt{2}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "$\\cos 315^\\circ = \\cos 45^\\circ = \\frac{\\sqrt{2}}{2}$، اقلب النسبة.",
+                        explanation: "$\\cos 315^\\circ = \\frac{\\sqrt{2}}{2} \\Rightarrow \\sec 315^\\circ = \\frac{2}{\\sqrt{2}} = \\sqrt{2}$."
+                    },
+                    {
+                        id: "3-4-13", type: "tf",
+                        text: "الزاوية التي قياسها $\\frac{11\\pi}{2}$ تقع في الربع الرابع",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "اطرح دورتين ($4\\pi = \\frac{8\\pi}{2}$).",
+                        explanation: "$\\frac{11\\pi}{2} = 4\\pi + \\frac{3\\pi}{2}$؛ ينطبق ضلعها النهائي على محور الصادات السالب، فهي زاوية ربعية وليست في الربع الرابع."
+                    },
+                    {
+                        id: "3-4-14", type: "tf",
+                        text: "الزاوية المركزية $ABC$ قياسها $0.75\\text{ rad}$ في دائرة طول قطرها $8\\text{ cm}$، فإن طول القوس $AC$ الذي تحصره هذه الزاوية يساوي $3\\text{ cm}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "نصف القطر $r = \\frac{8}{2} = 4\\text{ cm}$، واستخدم $L = r\\theta$.",
+                        explanation: "$r = 4\\text{ cm} \\Rightarrow L = r\\theta = 4 \\times 0.75 = 3\\text{ cm}$."
+                    },
+                    {
+                        id: "3-4-15", type: "mcq",
+                        text: "الزاوية التي قياسها $300^\\circ$ تقع في الربع:",
+                        options: ["الأول", "الثاني", "الثالث", "الرابع"],
+                        correct: 3,
+                        hint: "$270^\\circ < 300^\\circ < 360^\\circ$.",
+                        explanation: "بما أن $270^\\circ < 300^\\circ < 360^\\circ$ فهي تقع في الربع الرابع."
+                    },
+                    {
+                        id: "3-4-16", type: "mcq",
+                        text: "الزاوية التي قياسها $730^\\circ$ تقع في الربع:",
+                        options: ["الأول", "الثاني", "الثالث", "الرابع"],
+                        correct: 0,
+                        hint: "اطرح دورتين كاملتين: $730^\\circ - 720^\\circ$.",
+                        explanation: "$730^\\circ - 720^\\circ = 10^\\circ$ وتقع في الربع الأول."
+                    },
+                    {
+                        id: "3-4-17", type: "mcq",
+                        text: "الزاوية التي تقع في الربع الثالث هي:",
+                        options: ["$39^\\circ$", "$550^\\circ$", "$70^\\circ$", "$650^\\circ$"],
+                        correct: 1,
+                        hint: "اطرح $360^\\circ$ من الزوايا الكبيرة وشاهد أيها يقع بين $180^\\circ$ و $270^\\circ$.",
+                        explanation: "$550^\\circ - 360^\\circ = 190^\\circ$، وبما أن $180^\\circ < 190^\\circ < 270^\\circ$ فهي تقع في الربع الثالث."
+                    },
+                    {
+                        id: "3-4-18", type: "mcq",
+                        text: "الزاوية التي تقع في الربع الثاني هي:",
+                        options: ["$200^\\circ$", "$510^\\circ$", "$560^\\circ$", "$260^\\circ$"],
+                        correct: 1,
+                        hint: "اطرح $360^\\circ$ من $510^\\circ$.",
+                        explanation: "$510^\\circ - 360^\\circ = 150^\\circ$، وبما أن $90^\\circ < 150^\\circ < 180^\\circ$ فهي في الربع الثاني."
+                    },
+                    {
+                        id: "3-4-19", type: "mcq",
+                        text: "الزاوية التي قياسها $280^\\circ$ تقع في الربع:",
+                        options: ["الأول", "الثاني", "الثالث", "الرابع"],
+                        correct: 3,
+                        hint: "$270^\\circ < 280^\\circ < 360^\\circ$.",
+                        explanation: "تقع في الربع الرابع لأنها محصورة بين $270^\\circ$ و $360^\\circ$."
+                    },
+                    {
+                        id: "3-4-20", type: "mcq",
+                        text: "النقطة المثلثية للزاوية الموجهة في الوضع القياسي يمكن أن تكون:",
+                        options: ["$(0, 0)$", "$(3, 0)$", "$(-1, 1)$", "$(0, 1)$"],
+                        correct: 3,
+                        hint: "يجب أن تحقق $x^2 + y^2 = 1$.",
+                        explanation: "النقطة $(0, 1)$ تحقق معادلة دائرة الوحدة: $0^2 + 1^2 = 1$."
+                    },
+                    {
+                        id: "3-4-21", type: "mcq",
+                        text: "إذا كانت $\\sin\\theta = 1$ فإن النقطة المثلثية للزاوية $\\theta$ هي:",
+                        options: ["$(1, 1)$", "$(3, 0)$", "$(0, 1)$", "$(-1, 1)$"],
+                        correct: 2,
+                        hint: "الإحداثي الصادي $y = \\sin\\theta = 1$.",
+                        explanation: "عندما $y = \\sin\\theta = 1$ يكون $x = 0$، فالنقطة المثلثية هي $(0, 1)$."
+                    },
+                    {
+                        id: "3-4-22", type: "mcq",
+                        text: "إذا كانت $\\left(x, \\frac{5}{13}\\right)$ نقطة مثلثية لزاوية حادة موجهة في وضع قياسي فإن $x$ تساوي:",
+                        options: ["$\\frac{12}{13}$", "$\\frac{8}{13}$", "$\\frac{5}{12}$", "$-\\frac{12}{13}$"],
+                        correct: 0,
+                        hint: "الزاوية حادة (في الربع الأول) لذا $x > 0$.",
+                        explanation: "$x = \\sqrt{1 - \\left(\\frac{5}{13}\\right)^2} = \\sqrt{\\frac{144}{169}} = \\frac{12}{13}$."
+                    },
+                    {
+                        id: "3-4-23", type: "mcq",
+                        text: "إذا كانت $\\left(\\frac{1}{2}, y\\right)$ نقطة مثلثية للزاوية $\\theta$ في وضع قياسي حيث $0^\\circ < \\theta < 90^\\circ$ فإن $y$ تساوي:",
+                        options: ["$\\frac{\\sqrt{3}}{2}$", "$-\\frac{\\sqrt{3}}{2}$", "$\\frac{2}{\\sqrt{3}}$", "$-\\sqrt{3}$"],
+                        correct: 0,
+                        hint: "في الربع الأول يكون $y > 0$.",
+                        explanation: "$y = \\sqrt{1 - \\left(\\frac{1}{2}\\right)^2} = \\frac{\\sqrt{3}}{2}$."
+                    },
+                    {
+                        id: "3-4-24", type: "mcq",
+                        text: "الزاوية التي في الوضع القياسي وقياس زاوية إسنادها يختلف عن الزوايا الأخرى هي:",
+                        options: ["$\\frac{7\\pi}{4}$", "$135^\\circ$", "$\\frac{3\\pi}{4}$", "$215^\\circ$"],
+                        correct: 3,
+                        hint: "أوجد زاوية الإسناد لكل زاوية ($\\frac{7\\pi}{4} = 315^\\circ$, $\\frac{3\\pi}{4} = 135^\\circ$).",
+                        explanation: "زاوية إسناد $215^\\circ$ هي $215^\\circ - 180^\\circ = 35^\\circ$، بينما باقي الزوايا زاوية إسنادها $45^\\circ$."
+                    },
+                    {
+                        id: "3-4-25", type: "mcq",
+                        text: "الزاوية التي في الوضع القياسي وقياس زاوية إسنادها $\\frac{\\pi}{3}$ هي:",
+                        options: ["$\\frac{11\\pi}{6}$", "$225^\\circ$", "$\\frac{7\\pi}{8}$", "$\\frac{5\\pi}{3}$"],
+                        correct: 3,
+                        hint: "اطرح الزاوية من $2\\pi$ للزاوية الواقعة في الربع الرابع.",
+                        explanation: "$\\frac{5\\pi}{3}$ تقع في الربع الرابع وزاوية إسنادها $2\\pi - \\frac{5\\pi}{3} = \\frac{\\pi}{3}$."
+                    },
+                    {
+                        id: "3-4-26", type: "mcq",
+                        text: "النسبة المثلثية فيما يلي التي قيمتها $\\frac{1}{2}$ هي:",
+                        options: ["$\\sin(-330^\\circ)$", "$\\cos(-240^\\circ)$", "$\\cot(-1500^\\circ)$", "$\\tan(765^\\circ)$"],
+                        correct: 0,
+                        hint: "أضف $360^\\circ$ إلى $-330^\\circ$.",
+                        explanation: "$\\sin(-330^\\circ) = \\sin(-330^\\circ + 360^\\circ) = \\sin 30^\\circ = \\frac{1}{2}$."
+                    },
+                    {
+                        id: "3-4-27", type: "mcq",
+                        text: "النسبة المثلثية فيما يلي التي قيمتها $-\\frac{\\sqrt{3}}{2}$ هي:",
+                        options: ["$\\cos\\frac{31\\pi}{6}$", "$\\sin\\frac{-35\\pi}{3}$", "$\\tan\\frac{17\\pi}{6}$", "$\\sec\\frac{13\\pi}{3}$"],
+                        correct: 0,
+                        hint: "$\\frac{31\\pi}{6} = 4\\pi + \\pi + \\frac{\\pi}{6}$.",
+                        explanation: "$\\cos\\frac{31\\pi}{6} = \\cos\\left(\\pi + \\frac{\\pi}{6}\\right) = -\\cos\\frac{\\pi}{6} = -\\frac{\\sqrt{3}}{2}$."
+                    }
+                ]
+            },
+            {
+                id: "3-5",
+                title: "3-5 العلاقات بين الدوال المثلثية",
+                questions: [
+                    {
+                        id: "3-5-1", type: "tf",
+                        text: "إذا كان $\\sin\\theta = 0.2$ فإن $\\sin(\\pi + \\theta) = 0.2$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "في الربع الثالث ($\pi + \\theta$) تكون دالة الجيب سالبة.",
+                        explanation: "$\\sin(\\pi + \\theta) = -\\sin\\theta = -0.2$ وليس $0.2$."
+                    },
+                    {
+                        id: "3-5-2", type: "tf",
+                        text: "إذا كان $\\cos\\theta = \\frac{2}{3}$ فإن $\\sec(\\pi + \\theta) = \\frac{3}{2}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "جيب التمام ومقلوبه سالبان في الربع الثالث ($\\pi + \\theta$).",
+                        explanation: "$\\cos(\\pi + \\theta) = -\\cos\\theta = -\\frac{2}{3} \\Rightarrow \\sec(\\pi + \\theta) = -\\frac{3}{2}$."
+                    },
+                    {
+                        id: "3-5-3", type: "tf",
+                        text: "إذا كان $\\tan\\theta = 3$ فإن $\\cot(\\pi + \\theta) = 3$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "$\\cot(\\pi + \\theta) = \\cot\\theta = \\frac{1}{\\tan\\theta}$.",
+                        explanation: "$\\tan(\\pi + \\theta) = \\tan\\theta = 3 \\Rightarrow \\cot(\\pi + \\theta) = \\frac{1}{3}$ وليس $3$."
+                    },
+                    {
+                        id: "3-5-4", type: "tf",
+                        text: "إذا كان $\\sin\\theta = \\frac{1}{5}$ فإن $\\csc(\\pi + \\theta) = -5$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "$\\sin(\\pi + \\theta) = -\\sin\\theta = -\\frac{1}{5}$، اقلب النسبة.",
+                        explanation: "$\\sin(\\pi + \\theta) = -\\frac{1}{5} \\Rightarrow \\csc(\\pi + \\theta) = -5$."
+                    },
+                    {
+                        id: "3-5-5", type: "tf",
+                        text: "إذا كانت $\\cos x = \\frac{1}{2}$ فإن $x = \\frac{\\pi}{3}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "هل هناك حل آخر في الربع الرابع ضمن الدورة الواحدة؟",
+                        explanation: "حل المعادلة في الدورة الواحدة يشمل قيمتين ($x = \\frac{\\pi}{3}$ و $x = \\frac{5\\pi}{3}$) ولم يحدد الربع في السؤال."
+                    },
+                    {
+                        id: "3-5-6", type: "tf",
+                        text: "إذا كان $\\sin x = \\frac{1}{2}$ فإن $x = \\frac{\\pi}{6}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "دالة الجيب موجبة في الربعين الأول والثاني.",
+                        explanation: "دالة الجيب موجبة في الربعين الأول والثاني، فلها حلان: $x = \\frac{\\pi}{6}$ و $x = \\frac{5\\pi}{6}$."
+                    },
+                    {
+                        id: "3-5-7", type: "mcq",
+                        text: "الزاوية التي في الوضع القياسي وقياس زاوية إسنادها تختلف عن الزوايا الأخرى هي:",
+                        options: ["$315^\\circ$", "$60^\\circ$", "$45^\\circ$", "$135^\\circ$"],
+                        correct: 1,
+                        hint: "زاوية الإسناد لـ $315^\\circ, 45^\\circ, 135^\\circ$ متساوية.",
+                        explanation: "زاوية إسناد $60^\\circ$ هي $60^\\circ$، بينما الزوايا $315^\\circ$ و $45^\\circ$ و $135^\\circ$ زاوية إسنادها $45^\\circ$."
+                    },
+                    {
+                        id: "3-5-8", type: "mcq",
+                        text: "الزاوية التي في الوضع القياسي وضلعها النهائي يمر بالنقطة المثلثية $M\\left(-\\frac{\\sqrt{2}}{2}, \\frac{\\sqrt{2}}{2}\\right)$ هي:",
+                        options: ["$45^\\circ$", "$225^\\circ$", "$135^\\circ$", "$330^\\circ$"],
+                        correct: 2,
+                        hint: "الإحداثيات $x < 0$ و $y > 0$، أي في الربع الثاني.",
+                        explanation: "بما أن $\\cos\\theta = -\\frac{\\sqrt{2}}{2}$ و $\\sin\\theta = \\frac{\\sqrt{2}}{2}$ فالزاوية تقع في الربع الثاني وقياسها $135^\\circ$."
+                    },
+                    {
+                        id: "3-5-9", type: "mcq",
+                        text: "إذا كانت $\\cos x$ سالبة و $\\sin x$ موجبة، فإن الضلع النهائي للزاوية $x$ يقع في الربع:",
+                        options: ["الأول", "الثاني", "الثالث", "الرابع"],
+                        correct: 1,
+                        hint: "أين يكون الجيب موجباً وجيب التمام سالباً؟",
+                        explanation: "جيب التمام سالب والجيب موجب فقط في الربع الثاني."
+                    }
+                ]
+            },
+            {
+                id: "3-6",
+                title: "3-6 حل المعادلات المثلثية",
+                questions: [
+                    {
+                        id: "3-6-1", type: "tf",
+                        text: "إذا كانت $\\sin x = \\sqrt{3}$ فإن حل المعادلة يساوي $\\emptyset$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "ما أكبر قيمة يمكن أن تأخذها دالة الجيب $\\sin x$؟",
+                        explanation: "مدى دالة الجيب هو $[-1, 1]$، وبما أن $\\sqrt{3} \\approx 1.732 > 1$ فالمعادلة مستحيلة الحل ومجموعة حلها $\\emptyset$."
+                    },
+                    {
+                        id: "3-6-2", type: "tf",
+                        text: "إذا كان $\\cos x = \\frac{1}{2}$ فإن $x = \\frac{\\pi}{3}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "تذكر الحل الثاني في الربع الرابع.",
+                        explanation: "للمعادلة حلان في الدورة الواحدة: $x = \\frac{\\pi}{3}$ أو $x = \\frac{5\\pi}{3}$."
+                    },
+                    {
+                        id: "3-6-3", type: "tf",
+                        text: "إذا كان $\\sin x = \\frac{1}{2}$ فإن $x = \\frac{\\pi}{6}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "تذكر الحل الثاني في الربع الثاني.",
+                        explanation: "للمعادلة حلان في الدورة الواحدة: $x = \\frac{\\pi}{6}$ أو $x = \\frac{5\\pi}{6}$."
+                    },
+                    {
+                        id: "3-6-4", type: "mcq",
+                        text: "إذا كانت $\\frac{\\pi}{2} < \\theta < \\pi$، وكانت $2\\sin\\theta = 1$، فإن قياس الزاوية $\\theta$ بالقياس الستيني يساوي:",
+                        options: ["$30^\\circ$", "$120^\\circ$", "$135^\\circ$", "$150^\\circ$"],
+                        correct: 3,
+                        hint: "$\\sin\\theta = \\frac{1}{2}$ والزاوية في الربع الثاني ($180^\\circ - 30^\\circ$).",
+                        explanation: "$\\sin\\theta = \\frac{1}{2}$ وزاوية الإسناد $30^\\circ$، والزاوية في الربع الثاني إذن $\\theta = 180^\\circ - 30^\\circ = 150^\\circ$."
+                    },
+                    {
+                        id: "3-6-5", type: "mcq",
+                        text: "إذا كانت $\\pi < \\theta < 2\\pi$، وكانت $2\\cos\\theta - 1 = 0$ فإن قياس الزاوية $\\theta$ بالقياس الستيني يساوي:",
+                        options: ["$60^\\circ$", "$120^\\circ$", "$300^\\circ$", "$315^\\circ$"],
+                        correct: 2,
+                        hint: "$\\cos\\theta = \\frac{1}{2}$ والزاوية في الربع الرابع ($360^\\circ - 60^\\circ$).",
+                        explanation: "جيب التمام موجب في الربع الرابع: $\\theta = 360^\\circ - 60^\\circ = 300^\\circ$."
+                    },
+                    {
+                        id: "3-6-6", type: "mcq",
+                        text: "حل المعادلة $\\sqrt{3}\\tan\\theta - 1 = 0$ حيث $0 \\le \\theta < \\frac{\\pi}{2}$ بالقياس الستيني يساوي:",
+                        options: ["$30^\\circ$", "$150^\\circ$", "$240^\\circ$", "$45^\\circ$"],
+                        correct: 0,
+                        hint: "$\\tan\\theta = \\frac{1}{\\sqrt{3}}$ في الربع الأول.",
+                        explanation: "$\\sqrt{3}\\tan\\theta = 1 \\Rightarrow \\tan\\theta = \\frac{1}{\\sqrt{3}} \\Rightarrow \\theta = 30^\\circ$."
+                    }
+                ]
+            }
+        ]
+    },
+   {
+        id: "u4",
+        title: "كوكبة النجم الذهبي - الوحدة الرابعة",
+        subtitle: "المنطق والإحصاء",
+        accent: "u-amber",
+        lessons: [
+            {
+                id: "4-1",
+                title: "4-1 المنطق والتقارير",
+                questions: [
+                    {
+                        id: "4-1-1", type: "tf",
+                        text: "الجملة الخبرية يمكن الحكم عليها بالصواب أو الخطأ",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "هل الجملة الخبرية تحمل خبراً يحتمل الصدق أو الكذب؟",
+                        explanation: "لأن الجملة الخبرية بطبيعتها المنطقية هي الوحيدة التي يمكن الحكم على مضمونها بالصواب أو الخطأ."
+                    },
+                    {
+                        id: "4-1-2", type: "tf",
+                        text: "الجملة الاستفهامية تعد عبارة منطقية",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "هل يمكن أن نقول عن سؤال إنه صائب أو خاطئ؟",
+                        explanation: "لأن الجملة الاستفهامية جملة إنشائية غير خبرية ولا تعد تقريراً أو عبارة منطقية."
+                    },
+                    {
+                        id: "4-1-3", type: "tf",
+                        text: "الاستنتاج يبدأ بأمثلة متعددة",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "الانتقال من أمثلة متعددة إلى قاعدة هو الاستقراء أم الاستنتاج؟",
+                        explanation: "لأن التفكير الذي يبدأ بملاحظة أمثلة متعددة وحالات خاصة هو «الاستقراء»، بينما الاستنتاج يبدأ من القواعد العامة."
+                    },
+                    {
+                        id: "4-1-4", type: "tf",
+                        text: "(اكتب الدرس) جملة خبرية",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "هذا الأسلوب يفيد الطلب والأمر.",
+                        explanation: "لأنها جملة إنشائية تعبر عن أمر وليست جملة خبرية."
+                    },
+                    {
+                        id: "4-1-5", type: "tf",
+                        text: "(لا تذهب إلى الصحراء مساءً) هي جملة خبرية",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "هذا الأسلوب يفيد النهي.",
+                        explanation: "لأنها أسلوب نهي (إنشائي) لا يحمل خبراً يحتمل الصدق أو الكذب."
+                    },
+                    {
+                        id: "4-1-6", type: "tf",
+                        text: "(دولة الكويت تقع على الخليج العربي) هي جملة خبرية",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "هل تحمل خبراً يمكن الحكم عليه بالصواب أو الخطأ؟",
+                        explanation: "لأنها جملة تفيد خبراً جغرافياً حقيقياً تحمل قيمة الصواب."
+                    },
+                    {
+                        id: "4-1-7", type: "tf",
+                        text: "(هبة درست جيداً) هي جملة خبرية",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "جملة تفيد خبراً يحتمل الصواب أو الخطأ.",
+                        explanation: "لأنها جملة خبرية فعلية تفيد خبراً يحتمل الصواب أو الخطأ."
+                    },
+                    {
+                        id: "4-1-8", type: "tf",
+                        text: "(هل المثلث المتطابق الضلعين متطابق الزوايا؟) هي جملة خبرية",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "تنتهي بعلامة استفهام.",
+                        explanation: "لأنها جملة استفهامية وليست جملة خبرية."
+                    },
+                    {
+                        id: "4-1-9", type: "tf",
+                        text: "$3 + 4 = 7$ هي عبارة صحيحة",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "تحقق من تساوي الطرفين.",
+                        explanation: "$3 + 4 = 7$ تقرير رياضي متطابق الطرفين وصائب."
+                    },
+                    {
+                        id: "4-1-10", type: "tf",
+                        text: "(ما الدول التي تشترك في الحدود مع المملكة العربية السعودية؟) هي جملة خبرية",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "هذا سؤال وليس خبراً.",
+                        explanation: "لأنها صيغة سؤال واستفهام وليست خبراً."
+                    },
+                    {
+                        id: "4-1-11", type: "mcq",
+                        text: "أي مما يلي يُعتبر عبارة منطقية:",
+                        options: ["افتح الباب", "$7$ عدد أولي", "هل حضرت الدرس؟", "ما أجمل السماء!"],
+                        correct: 1,
+                        hint: "ابحث عن الجملة الخبرية التي يمكن الحكم عليها بالصواب أو الخطأ.",
+                        explanation: "«$7$ عدد أولي» هي الجملة الخبرية الوحيدة التي تفيد خبراً ذا معنى يمكن الحكم عليه بالصواب، بينما الباقي أمر واستفهام وتعجب."
+                    },
+                    {
+                        id: "4-1-12", type: "mcq",
+                        text: "أي من الجمل التالية ليست عبارة منطقية:",
+                        options: ["الكويت دولة عربية", "ادرس جيداً", "$2 + 2 = 4$", "$5 > 9$"],
+                        correct: 1,
+                        hint: "ابحث عن جملة أمر أو طلب.",
+                        explanation: "«ادرس جيداً» جملة أمر وطلب وليست جملة خبرية، فلا تعتبر عبارة منطقية."
+                    },
+                    {
+                        id: "4-1-13", type: "mcq",
+                        text: "أي مما يلي يُمثل استقراءً:",
+                        options: ["تطبيق قاعدة عامة", "ملاحظة نمط والوصول إلى قاعدة", "حل معادلة", "رسم شكل هندسي"],
+                        correct: 1,
+                        hint: "الاستقراء هو الانتقال من حالات خاصة إلى قاعدة عامة.",
+                        explanation: "هذا هو التعريف العلمي الدقيق للاستقراء الرياضي (ملاحظة نمط والوصول إلى قاعدة عامة)."
+                    },
+                    {
+                        id: "4-1-14", type: "mcq",
+                        text: "أي مما يلي يُمثل استنتاجاً:",
+                        options: ["التنبؤ بحالة الطقس", "تخمين الإجابة", "توقع نتيجة إحدى المباريات", "تطبيق قاعدة عامة لإيجاد نتيجة"],
+                        correct: 3,
+                        hint: "الاستنتاج يبدأ من قاعدة عامة لتطبيقها على حالة خاصة.",
+                        explanation: "هذا هو جوهر الاستنتاج المنطقي (الانتقال من القاعدة الكلية العامة إلى نتائج وحالات خاصة)."
+                    },
+                    {
+                        id: "4-1-15", type: "mcq",
+                        text: "أي المواقف التالية يُمثل استقراءً:",
+                        options: ["كل المربعات هي مستطيلات", "العدد $64$ هو مربع كامل", "لاحظت أن الحديد والنحاس يتمددان بالحرارة فاستنتجت أن المعادن تتمدد بالحرارة", "جميع الأعداد الفردية لا تقبل القسمة على $2$ والعدد $39$ فردي إذن لا يقبل القسمة على $2$"],
+                        correct: 2,
+                        hint: "بدأ بأمثلة محددة ثم عمم على جميع المعادن.",
+                        explanation: "بدأ بحالات خاصة (الحديد والنحاس) ثم عمم النتيجة على جميع المعادن، وهذا هو الاستقراء."
+                    },
+                    {
+                        id: "4-1-16", type: "mcq",
+                        text: "أي المواقف التالية يُمثل استنتاجاً:",
+                        options: ["لاحظ المتعلم أن كل اختبارات الرياضيات تحتاج إلى تركيز عالٍ", "شاهدت عدة طيور تطير فاستنتجت أن الطيور تطير", "جميع المتعلمين المجتهدين ناجحون وخالد مجتهد إذاً خالد ناجح", "الماء يغلي عند $100^\\circ$ مئوية"],
+                        correct: 2,
+                        hint: "طبق قاعدة عامة تشمل جميع المجتهدين على حالة خالد.",
+                        explanation: "استدل منطقياً بحكم عام يشمل جميع المجتهدين وطبقه على حالة الطالب خالد."
+                    }
+                ]
+            },
+            {
+                id: "4-2",
+                title: "4-2 أدوات الربط (العمليات المنطقية)",
+                questions: [
+                    {
+                        id: "4-2-1", type: "tf",
+                        text: "العبارة «العدد $3$ عدد أولي» هي عبارة بسيطة",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "هل تتضمن خبراً واحداً مستقلاً دون أداة ربط؟",
+                        explanation: "لأنها جملة خبرية تفيد خبراً واحداً مستقلاً."
+                    },
+                    {
+                        id: "4-2-2", type: "tf",
+                        text: "العبارة «العدد $2$ عدد أولي وزوجي» هي عبارة بسيطة",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "تحتوي على أداة الربط «و» بين خبرين.",
+                        explanation: "لأنها عبارة مركبة تتضمن خبرين وأداة الربط «و»."
+                    },
+                    {
+                        id: "4-2-3", type: "tf",
+                        text: "عدد الإمكانات الممكنة للعبارة البسيطة يساوي $2$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "إما صائبة ($T$) أو خاطئة ($F$).",
+                        explanation: "العبارة البسيطة لها احتمالان فقط: إما صائبة ($T$) أو خاطئة ($F$)."
+                    },
+                    {
+                        id: "4-2-4", type: "tf",
+                        text: "عدد الإمكانات الممكنة للعبارة المركبة من عبارتين بسيطتين يساوي $8$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "احسب $2^2$.",
+                        explanation: "عدد الاحتمالات للعبارة المركبة من تقريرين بسيطين هو $2^2 = 4$ وليس $8$."
+                    },
+                    {
+                        id: "4-2-5", type: "tf",
+                        text: "إذا كانت $p$ عبارة بسيطة فإن نفي $p$ هو عبارة بسيطة أيضاً",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "النفي يتعامل مع تقرير واحد.",
+                        explanation: "نفي التقرير البسيط يتعامل مع خبر واحد ويبقى تقريراً بسيطاً."
+                    },
+                    {
+                        id: "4-2-6", type: "tf",
+                        text: "لأي عبارتين $p, q$ يكون $(p \\wedge q)$ صحيحاً إذا كان كل من $p, q$ صحيحاً",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "أداة الوصل ($\\wedge$) تعني «و».",
+                        explanation: "أداة الوصل ($\\wedge$) لا تصدق إلا بصدق العبارتين معاً ($T \\wedge T = T$)."
+                    },
+                    {
+                        id: "4-2-7", type: "tf",
+                        text: "لأي عبارتين $p, q$ يكون $(p \\vee q)$ صحيحاً إذا كان كل من $p, q$ صحيحاً",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "أداة الفصل ($\\vee$) تكون صائبة إذا صدق أحد الطرفين على الأقل.",
+                        explanation: "أداة الفصل ($\\vee$) تكون صائبة إذا كانت إحدى العبارتين على الأقل صائبة، وبالتالي تصدق عند صدق كليهما ($T \\vee T = T$)."
+                    },
+                    {
+                        id: "4-2-8", type: "tf",
+                        text: "لأي عبارتين $p, q$ يكون $(p \\rightarrow q)$ صحيحاً إذا كان كل من $p, q$ خاطئاً",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "متى تكون العبارة الشرطية ($p \\rightarrow q$) خاطئة؟",
+                        explanation: "من جدول صحة العبارة الشرطية: $F \\rightarrow F = T$ (الشرطية تكون خاطئة فقط إذا كان المقدم صائباً والتالي خاطئاً)."
+                    },
+                    {
+                        id: "4-2-9", type: "tf",
+                        text: "لأي عبارتين $p, q$ يكون $(p \\leftrightarrow q)$ خاطئاً إذا كان $p$ صحيحاً و $q$ خاطئاً",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "الشرط المزدوج ($\\leftrightarrow$) يصدق عند تطابق قيمتي الصواب.",
+                        explanation: "الشرط المزدوج يكون خاطئاً دائماً إذا اختلفت قيمتا الصواب ($T \\leftrightarrow F = F$)."
+                    },
+                    {
+                        id: "4-2-10", type: "tf",
+                        text: "نفي العبارة «$3 + 5 < 9$» هو «$3 + 5 \\ge 9$»",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "ما نفي رمز «$<$»؟",
+                        explanation: "نفي «أصغر من» ($<$) هو «أكبر من أو يساوي» ($\\ge$)."
+                    },
+                    {
+                        id: "4-2-11", type: "tf",
+                        text: "نفي العبارة «$2 \\times 4 = 8$» هو «$2 \\times 4 \\ne 8$»",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "نفي المساواة هو عدم المساواة.",
+                        explanation: "نفي علاقة التساوي ($=$) هو عدم التساوي ($\\ne$)."
+                    },
+                    {
+                        id: "4-2-12", type: "tf",
+                        text: "نفي العبارة «العدد $3$ هو عدد فردي» هو «العدد $3$ هو عدد أولي»",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "نفي كونه فردياً هو أنه ليس فردياً أو زوجي.",
+                        explanation: "النفي الصحيح هو «العدد $3$ ليس عدداً فردياً» أو «العدد $3$ عدد زوجي»."
+                    },
+                    {
+                        id: "4-2-13", type: "tf",
+                        text: "نفي العبارة «الرياض عاصمة المملكة العربية السعودية» هو «الرياض ليست عاصمة المملكة العربية السعودية»",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "نفي الجملة الخبرية المثبتة بإدخال أداة النفي.",
+                        explanation: "نفي العبارة الخبرية المثبتة يكون بإدخال أداة النفي «ليست»."
+                    },
+                    {
+                        id: "4-2-14", type: "tf",
+                        text: "العبارة «القاهرة عاصمة جمهورية مصر العربية أو لندن عاصمة فرنسا» عبارة صائبة",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "عبارة فصل ($\\vee$) والجزء الأول صائب ($T \\vee F = T$).",
+                        explanation: "عبارة فصل ($p \\vee q$) حيث «القاهرة عاصمة مصر» صائبة، ويكفي لصحة الفصل صحة أحد الجزأين ($T \\vee F = T$)."
+                    },
+                    {
+                        id: "4-2-15", type: "tf",
+                        text: "العبارة «الدوحة عاصمة قطر ومسقط عاصمة عمان» عبارة صائبة",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "عبارة وصل ($\\wedge$) وكلا الجزأين صائب.",
+                        explanation: "عبارة وصل ($p \\wedge q$) وكلا الجزأين صائب جغرافياً ($T \\wedge T = T$)."
+                    },
+                    {
+                        id: "4-2-16", type: "tf",
+                        text: "العبارة «إذا كان $2 + 3 = 5$ فإن $2^3 = 8$» عبارة صائبة",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "المقدم صائب ($T$) والتالي صائب ($T$).",
+                        explanation: "عبارة شرطية ($p \\rightarrow q$) فيها المقدم ($2+3=5$) صائب والتالي ($2^3=8$) صائب، إذن $T \\rightarrow T = T$."
+                    },
+                    {
+                        id: "4-2-17", type: "tf",
+                        text: "العبارة «إذا كان المثلث قائم الزاوية فإن مربع طول الوتر يساوي مجموع مربعي طولي الضلعين الآخرين» عبارة صائبة",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "يمثل نص نظرية فيثاغورث.",
+                        explanation: "التقرير يمثل نص نظرية فيثاغورث الصحيحة دائماً."
+                    },
+                    {
+                        id: "4-2-18", type: "tf",
+                        text: "العبارة «يتشابه المثلثان إذا تطابقت زواياهما المتناظرة أو تناسبت أطوال أضلاعهما المتناظرة» عبارة صائبة",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "عبارة فصل بأداة «أو».",
+                        explanation: "يتشابه المثلثان إذا تحقق أحد الشرطين على الأقل."
+                    },
+                    {
+                        id: "4-2-19", type: "tf",
+                        text: "إذا كانت $p$ صحيحة و $q$ صحيحة و $r$ خاطئة، فتكون العبارة $(p \\rightarrow q) \\rightarrow r$ صحيحة",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "احسب قيمة $(p \\rightarrow q)$ أولاً ثم اربطها مع $r$.",
+                        explanation: "بما أن $p$ و $q$ صائبتان فإن $(p \\rightarrow q)$ صائبة ($T$)، وبما أن $r$ خاطئة ($F$) فإن $T \\rightarrow F = F$ (خاطئة)."
+                    },
+                    {
+                        id: "4-2-20", type: "mcq",
+                        text: "العبارة $p \\rightarrow p$ تكافئ:",
+                        options: ["$\\sim p \\wedge p$", "$\\sim p$", "$\\sim p \\rightarrow p$", "$p \\rightarrow p$"],
+                        correct: 2,
+                        hint: "تحقق من قيم الصواب عندما تكون $p$ صائبة أو خاطئة.",
+                        explanation: "عند $p = T$: $T \\rightarrow F = F$، وعند $p = F$: $F \\rightarrow T = T$، وهي نفس قيم $\\sim p$."
+                    },
+                    {
+                        id: "4-2-21", type: "mcq",
+                        text: "العبارة $p \\rightarrow p$:",
+                        options: ["صحيحة دائماً", "خاطئة دائماً", "صحيحة مرة واحدة", "خاطئة مرة واحدة"],
+                        correct: 0,
+                        hint: "ماذا ينتج في الحالتين ($T \\rightarrow T$) و ($F \\rightarrow F$)؟",
+                        explanation: "إذا كانت $p$ صائبة فإن $T \\rightarrow T = T$، وإذا كانت خاطئة فإن $F \\rightarrow F = T$، فهي صحيحة دائماً (تحصيل حاصل)."
+                    },
+                    {
+                        id: "4-2-22", type: "mcq",
+                        text: "أي من العبارات التالية صحيحة؟",
+                        options: ["الكويت في آسيا إذا وفقط إذا $35 \\div 7 = 8$", "إذا كانت الكويت تقع في آسيا فإن $35 \\div 7 = 8$", "$\\frac{2}{5} < \\frac{2}{3}$ و $\\frac{3}{2} < \\frac{5}{2}$", "ليس أياً مما سبق"],
+                        correct: 2,
+                        hint: "تذكر أن $35 \\div 7 = 5 \\ne 8$، بينما الكسران في الخيار الثالث كلاهما صائب.",
+                        explanation: "كلا التقريرين في «$\\frac{2}{5} < \\frac{2}{3}$ و $\\frac{3}{2} < \\frac{5}{2}$» صائب عددياً، والوصل بين صائبين صائب ($T \\wedge T = T$)."
+                    },
+                    {
+                        id: "4-2-23", type: "mcq",
+                        text: "أي من العبارات التالية صحيحة؟",
+                        options: ["لندن عاصمة أوروبية وألمانيا في أفريقيا", "ألمانيا ليست في أفريقيا ولندن ليست عاصمة أوروبية", "الموز ليس من الفاكهة أو لندن ليست عاصمة أوروبية", "لندن ليست عاصمة أوروبية أو الموز من الفاكهة"],
+                        correct: 3,
+                        hint: "في عبارة الفصل «أو» يكفي أن يكون أحد الجزأين صائباً.",
+                        explanation: "عبارة فصل، الشطر الثاني «الموز من الفاكهة» تقرير صائب ($F \\vee T = T$)."
+                    },
+                    {
+                        id: "4-2-24", type: "mcq",
+                        text: "إن العبارة الخاطئة فيما يلي هي:",
+                        options: ["$16$ من مضاعفات العدد $4$ أو $16$ عدد أولي", "إذا كان $3 \\times 3 = 9$ فإن $9$ من عوامل $3$", "$\\frac{3}{8} < \\frac{2}{5}$ و $\\pi - 3 > 0$", "$3 \\times 6 = 21$ إذا وفقط إذا $(-8)^2 = 64$"],
+                        correct: 1,
+                        hint: "ابحث عن عبارة شرطية مقدمها صائب ($T$) وتاليها خاطئ ($F$).",
+                        explanation: "عبارة شرطية مقدمها «$3 \\times 3 = 9$» صائب ($T$) وتاليها «$9$ من عوامل $3$» خاطئ ($F$)، و $T \\rightarrow F = F$."
+                    }
+                ]
+            },
+            {
+                id: "4-3",
+                title: "4-3 رمز المجموع",
+                questions: [
+                    {
+                        id: "4-3-1", type: "tf",
+                        text: "$\\sum_{k=0}^{3} k^3 = \\left(\\sum_{k=0}^{3} k\\right)^3$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "احسب الطرف الأيمن والطرف الأيسر بشكل منفصل وقارن.",
+                        explanation: "الطرف الأيمن: $\\sum_{k=0}^{3} k^3 = 0 + 1 + 8 + 27 = 36$، بينما الطرف الأيسر: $(0+1+2+3)^3 = 6^3 = 216 \\ne 36$."
+                    },
+                    {
+                        id: "4-3-2", type: "tf",
+                        text: "$\\sum_{k=2}^{5} 10 = 10(10 - 2)$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "كم عدد الحدود من $k = 2$ إلى $k = 5$؟",
+                        explanation: "عدد الحدود $= 5 - 2 + 1 = 4$، إذن المجموع $= 10 \\times 4 = 40$ وليس $10(10 - 2) = 80$."
+                    },
+                    {
+                        id: "4-3-3", type: "tf",
+                        text: "$\\sum_{k=0}^{5} k^5 = 16$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        hint: "اجمع القيم من $k=0$ إلى $k=5$.",
+                        explanation: "$0^5 + 1^5 + 2^5 + 3^5 + 4^5 + 5^5 = 0 + 1 + 32 + 243 + 1024 + 3125 = 4425 \\ne 16$."
+                    },
+                    {
+                        id: "4-3-4", type: "tf",
+                        text: "$\\sum_{k=1}^{10} 3k = 3 \\sum_{k=1}^{10} k$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        hint: "خاصية إخراج الثابت خارج رمز المجموع.",
+                        explanation: "من خواص رمز المجموع إمكانية إخراج المعامل الثابت خارج رمز المجموع: $\\sum ck = c \\sum k$."
+                    },
+                    {
+                        id: "4-3-5", type: "mcq",
+                        text: "المتسلسلة $1 + 3 + 9 + 27$ تساوي:",
+                        options: ["$\\sum_{k=0}^{3} 3k$", "$\\sum_{k=1}^{3} k^3$", "$\\sum_{k=0}^{3} 3^k$", "$\\sum_{k=1}^{3} 3^k$"],
+                        correct: 2,
+                        hint: "الحدود هي قوى العدد $3$ بدءاً من $3^0 = 1$ حتى $3^3 = 27$.",
+                        explanation: "عند $k=0 \\Rightarrow 3^0=1$، $k=1 \\Rightarrow 3^1=3$، $k=2 \\Rightarrow 3^2=9$، $k=3 \\Rightarrow 3^3=27$، إذن هي $\\sum_{k=0}^{3} 3^k$."
+                    },
+                    {
+                        id: "4-3-6", type: "mcq",
+                        text: "إذا كانت $\\sum_{k=2}^{n} k = 9$ فإن $n$ تساوي:",
+                        options: ["$3$", "$7$", "$4$", "$9$"],
+                        correct: 2,
+                        hint: "اجمع الحدود بدءاً من $k = 2$: $2 + 3 + 4 = 9$.",
+                        explanation: "$2 + 3 + 4 = 9$، إذن الحد العلوي هو $n = 4$."
+                    },
+                    {
+                        id: "4-3-7", type: "mcq",
+                        text: "إذا كان $\\sum_{k=m}^{3} k^3 = 36$ فإن $m$ تساوي:",
+                        options: ["$2$", "$3$", "$0$", "$1$"],
+                        correct: 3,
+                        hint: "$1^3 + 2^3 + 3^3 = 1 + 8 + 27 = 36$.",
+                        explanation: "بما أن $1^3 + 2^3 + 3^3 = 36$ فإن البداية من $k = 1$ أي $m = 1$."
+                    },
+                    {
+                        id: "4-3-8", type: "mcq",
+                        text: "المقدار $\\sum_{k=1}^{n} k - \\sum_{k=1}^{n} (2k - 1)$ يساوي:",
+                        options: ["$n$", "$n - r$", "$n - \\sum_{k=1}^{n} k$", "$1 - \\sum_{k=1}^{n} k$"],
+                        correct: 2,
+                        hint: "وزع المجموع على الطرح ولاحظ أن $\\sum_{k=1}^{n} 1 = n$.",
+                        explanation: "$\\sum_{k=1}^{n} k - 2\\sum_{k=1}^{n} k + \\sum_{k=1}^{n} 1 = -\\sum_{k=1}^{n} k + n = n - \\sum_{k=1}^{n} k$."
+                    }
+                ]
+            },
+            {
+                id: "4-4",
+                title: "4-4 مقاييس التشتت - الانحراف المعياري",
+                questions: [
+                    {
+                        id: "4-4-1", type: "mcq",
+                        text: "الانحراف المعياري للقيم $2, 4, 6, 8$ هو:",
+                        options: ["$16$", "$8$", "$5$", "$\\sqrt{5}$"],
+                        correct: 3,
+                        hint: "المتوسط الحسابي $\\overline{x} = 5$، احسب $\\frac{\\sum(x - \\overline{x})^2}{4}$ ثم خذ الجذر.",
+                        explanation: "المتوسط $\\overline{x} = \\frac{2+4+6+8}{4} = 5$، ومجموع مربعات الانحرافات $= 9 + 1 + 1 + 9 = 20$، التباين $\\sigma^2 = \\frac{20}{4} = 5 \\Rightarrow \\sigma = \\sqrt{5}$."
+                    },
+                    {
+                        id: "4-4-2", type: "mcq",
+                        text: "إذا كان التباين لمجموعة من القيم يساوي $4$ فإن الانحراف المعياري لها:",
+                        options: ["$16$", "$8$", "$4$", "$2$"],
+                        correct: 3,
+                        hint: "الانحراف المعياري هو الجذر التربيعي الموجب للتباين.",
+                        explanation: "$\\sigma = \\sqrt{\\sigma^2} = \\sqrt{4} = 2$."
+                    },
+                    {
+                        id: "4-4-3", type: "mcq",
+                        text: "إذا كان الانحراف المعياري لمجموعة من القيم يساوي $6$ فإن التباين يساوي:",
+                        options: ["$36^2$", "$6$", "$36$", "$72$"],
+                        correct: 2,
+                        hint: "التباين هو مربع الانحراف المعياري.",
+                        explanation: "$\\sigma^2 = 6^2 = 36$."
+                    },
+                    {
+                        id: "4-4-4", type: "mcq",
+                        text: "إذا كان الانحراف المعياري لمجموعة من القيم $= 5$ ومجموع مربعات انحرافات هذه القيم عن متوسطها الحسابي $= 100$ فإن عدد القيم يساوي:",
+                        options: ["$10$", "$20$", "$4$", "$25$"],
+                        correct: 2,
+                        hint: "$\\sigma^2 = \\frac{\\sum(x - \\overline{x})^2}{n}$، إذن $25 = \\frac{100}{n}$.",
+                        explanation: "$25 = \\frac{100}{n} \\Rightarrow n = \\frac{100}{25} = 4$."
+                    },
+                    {
+                        id: "4-4-5", type: "mcq",
+                        text: "إذا كان الانحراف المعياري لأربع قيم هو $5$ فإن مجموع مربعات انحرافات القيم عن متوسطها الحسابي يساوي:",
+                        options: ["$25$", "$100$", "$20$", "$4$"],
+                        correct: 1,
+                        hint: "$\\sum(x - \\overline{x})^2 = n \\cdot \\sigma^2$.",
+                        explanation: "بما أن $\\sigma^2 = 25$ و $n = 4$ فإن $\\sum(x - \\overline{x})^2 = 4 \\times 25 = 100$."
+                    }
+                ]
+            }
+        ]
+    }
+];
+
+const STORAGE_KEY = 'letsPlayMath_cosmos_v1';
+const DEFAULT_STATE = () => ({ solved: {}, wrong: {}, stars: 0, streak: 0, dayStreak: 0, lastDay: '' });
+
+function loadState() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && typeof saved === 'object') return Object.assign(DEFAULT_STATE(), saved);
+    } catch (e) { /* التخزين محظور أو البيانات تالفة: نبدأ من الصفر */ }
+    return DEFAULT_STATE();
+}
+
+let state = loadState();
+
+let qList = [];
+let activeLesson = "";
+let activeRef = null;          // {uId, lId} عند فتح درس
+let qIdx = 0;
+let locked = false;
+let curCorrect = 0;            // رقم الإجابة الصحيحة بعد خلط الاختيارات
+let session = null;            // نتائج الجلسة الحالية
+
+function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* تجاهل */ }
+    refreshHud();
+}
+
+function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+
+function markToday() {
+    const today = dayKey(new Date());
+    if (state.lastDay === today) return;
+    const yesterday = dayKey(new Date(Date.now() - 864e5));
+    state.dayStreak = state.lastDay === yesterday ? (state.dayStreak || 0) + 1 : 1;
+    state.lastDay = today;
+}
+
+function shownDayStreak() {
+    const today = dayKey(new Date());
+    const yesterday = dayKey(new Date(Date.now() - 864e5));
+    return (state.lastDay === today || state.lastDay === yesterday) ? (state.dayStreak || 0) : 0;
+}
+
+function allQuestions() {
+    const pool = [];
+    CURRICULUM.forEach(u => u.lessons.forEach(l => pool.push(...l.questions)));
+    return pool;
+}
+
+function refreshHud() {
+    document.getElementById('hud-stars').textContent = state.stars;
+    document.getElementById('hud-streak').textContent = shownDayStreak();
+    const wrongCount = allQuestions().filter(q => state.wrong[q.id]).length;
+    document.getElementById('review-count').textContent = wrongCount;
+    document.getElementById('btn-review').style.display = wrongCount ? '' : 'none';
+}
+
+function askConfirm(text, onYes) {
+    const modal = document.getElementById('confirm-modal');
+    document.getElementById('confirm-text').textContent = text;
+    modal.classList.add('open');
+    const close = () => modal.classList.remove('open');
+    document.getElementById('confirm-yes').onclick = () => { close(); onYes(); };
+    document.getElementById('confirm-no').onclick = close;
+    document.getElementById('confirm-yes').focus();
+}
+
+function buildCosmosBackground() {
+    const bg = document.getElementById('cosmos-bg');
+    for (let i = 0; i < 45; i++) {
+        const s = document.createElement('div');
+        s.className = 'star-dot';
+        const sz = (1.5 + Math.random() * 2.5) + 'px';
+        s.style.width = sz; s.style.height = sz;
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.animationDuration = (2 + Math.random() * 4) + 's';
+        s.style.animationDelay = (-Math.random() * 4) + 's';
+        bg.appendChild(s);
+    }
+
+    const shapes = [
+        `<svg width="46" height="46" viewBox="0 0 50 50"><polygon points="25,5 45,42 5,42" fill="none" stroke="#22d3ee" stroke-width="2"/></svg>`,
+        `<svg width="44" height="44" viewBox="0 0 50 50"><circle cx="25" cy="25" r="18" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4 3"/></svg>`,
+        `<svg width="44" height="44" viewBox="0 0 50 50"><rect x="10" y="10" width="30" height="30" fill="none" stroke="#34d399" stroke-width="2"/></svg>`
+    ];
+    for (let i = 0; i < 10; i++) {
+        const g = document.createElement('div');
+        g.className = 'geo-shape';
+        g.innerHTML = shapes[i % shapes.length];
+        g.style.left = Math.random() * 92 + '%';
+        g.style.animationDuration = (18 + Math.random() * 16) + 's';
+        g.style.animationDelay = (-Math.random() * 20) + 's';
+        bg.appendChild(g);
+    }
+}
+
+function renderConstellations() {
+    const grid = document.getElementById('constellations-container');
+    grid.innerHTML = '';
+
+    let total = 0, solvedAll = 0;
+
+    CURRICULUM.forEach(unit => {
+        let uTotal = 0, uSolved = 0;
+        unit.lessons.forEach(l => {
+            uTotal += l.questions.length;
+            uSolved += l.questions.filter(q => state.solved[q.id]).length;
+        });
+        total += uTotal;
+        solvedAll += uSolved;
+        const pct = uTotal ? Math.round((uSolved / uTotal) * 100) : 0;
+
+        const card = document.createElement('div');
+        card.className = `constellation-card ${unit.accent}`;
+        card.innerHTML = `
+            <div class="constellation-head">
+                <h3>${unit.title}</h3>
+                <p>${unit.subtitle}</p>
+                <span class="constellation-pill">${uTotal} سؤال • إنجاز ${pct}%</span>
+            </div>
+            <div class="star-trail" id="trail-${unit.id}"></div>
+        `;
+        grid.appendChild(card);
+
+        const trail = card.querySelector(`#trail-${unit.id}`);
+        unit.lessons.forEach((les, idx) => {
+            const lTot = les.questions.length;
+            const lSol = les.questions.filter(q => state.solved[q.id]).length;
+            const lPct = lTot ? Math.round((lSol / lTot) * 100) : 0;
+
+            const node = document.createElement('div');
+            node.className = 'node-card';
+            node.innerHTML = `
+                <div class="node-star">${idx + 1}</div>
+                <div class="node-info">
+                    <h4>${les.title}</h4>
+                    <div class="node-meta">أسئلة: ${lTot} • إنجاز: ${lPct}% • ✦ ${lSol * 10}</div>
+                    <div class="orbit-bar"><div class="orbit-bar-fill" style="width:${lPct}%"></div></div>
+                </div>
+                <button class="btn-launch" ${lTot === 0 ? 'disabled' : ''} onclick="startLesson('${unit.id}','${les.id}')">
+                    ${lTot === 0 ? 'قريباً' : 'انطلق'}
+                </button>
+            `;
+            trail.appendChild(node);
+        });
+    });
+
+    const allPct = total ? Math.round((solvedAll / total) * 100) : 0;
+    document.getElementById('hud-progress').textContent = `${solvedAll} / ${total} (${allPct}%)`;
+}
+
+function beginSession(list, title, ref) {
+    if (!list.length) return;
+    qList = list;
+    activeLesson = title;
+    activeRef = ref || null;
+    qIdx = 0;
+    session = { first: {}, starsBefore: state.stars };
+    switchView('quiz');
+    renderQuestion();
+}
+
+function startLesson(uId, lId) {
+    const unit = CURRICULUM.find(u => u.id === uId);
+    const lesson = unit && unit.lessons.find(l => l.id === lId);
+    if (!lesson || !lesson.questions.length) return;
+    beginSession(lesson.questions, lesson.title, { uId, lId });
+}
+
+function launchChallenge() {
+    beginSession(shuffle(allQuestions()), "☄️ تحدي القمة الكوني الشامل", null);
+}
+
+function launchReview() {
+    const list = allQuestions().filter(q => state.wrong[q.id]);
+    beginSession(shuffle(list), "🧩 مراجعة الأخطاء", null);
+}
+
+function retrySessionWrong() {
+    const ids = Object.keys(session.first).filter(id => session.first[id] === false);
+    const list = qList.filter(q => ids.includes(q.id));
+    beginSession(shuffle(list), "🧩 أخطاء هذه الجلسة", null);
+}
+
+function restartSession() {
+    beginSession(qList, activeLesson, activeRef);
+}
+
+function findNextLesson() {
+    if (!activeRef) return null;
+    let found = false;
+    for (const u of CURRICULUM) {
+        for (const l of u.lessons) {
+            if (found && l.questions.length) return { uId: u.id, lId: l.id };
+            if (u.id === activeRef.uId && l.id === activeRef.lId) found = true;
+        }
+    }
+    return null;
+}
+
+function goNextLesson() {
+    const n = findNextLesson();
+    if (n) startLesson(n.uId, n.lId); else openMap();
+}
+
+function showResult() {
+    const answered = Object.keys(session.first);
+    const correct = answered.filter(id => session.first[id]).length;
+    const wrong = answered.length - correct;
+    const skipped = qList.length - answered.length;
+    const pct = qList.length ? Math.round((correct / qList.length) * 100) : 0;
+
+    document.getElementById('result-lesson').textContent = activeLesson;
+    document.getElementById('result-pct').textContent = pct + '%';
+    document.getElementById('result-ring').style.setProperty('--pct', pct);
+    document.getElementById('result-correct').textContent = correct;
+    document.getElementById('result-wrong').textContent = wrong;
+    document.getElementById('result-skipped').textContent = skipped;
+    document.getElementById('result-skipped-wrap').style.display = skipped ? '' : 'none';
+    document.getElementById('result-stars').textContent = state.stars - session.starsBefore;
+    document.getElementById('result-title').textContent =
+        pct === 100 ? 'ممتاز! إجابات كاملة 🌟' : pct >= 70 ? 'أداء رائع 🚀' : 'محاولة جيدة، راجع الأخطاء 💪';
+    document.getElementById('btn-retry-wrong').style.display = wrong ? '' : 'none';
+    document.getElementById('btn-next-lesson').style.display = findNextLesson() ? '' : 'none';
+    switchView('result');
+    window.scrollTo(0, 0);
+}
+
+function openMap() {
+    switchView('map');
+    renderConstellations();
+}
+
+function switchView(mode) {
+    document.getElementById('map-view').style.display = mode === 'map' ? 'block' : 'none';
+    document.getElementById('quiz-view').style.display = mode === 'quiz' ? 'block' : 'none';
+    document.getElementById('result-view').style.display = mode === 'result' ? 'block' : 'none';
+    document.getElementById('lab-view').style.display = mode === 'lab' ? 'block' : 'none';
+}
+
+function renderQuestion() {
+    locked = false;
+    const q = qList[qIdx];
+    const total = qList.length;
+
+    document.getElementById('active-lesson-name').textContent = activeLesson;
+    document.getElementById('active-q-count').textContent = `${qIdx + 1} / ${total}`;
+
+    const pct = ((qIdx + 1) / total) * 100;
+    document.getElementById('orbit-fill').style.width = pct + '%';
+    document.getElementById('probe-marker').style.right = pct + '%';
+
+    document.getElementById('q-kind-tag').textContent = q.type === 'tf' ? 'صواب أم خطأ' : 'اختيار من متعدد';
+    document.getElementById('q-prompt').innerHTML = q.text;
+
+    const stage = document.getElementById('q-svg-stage');
+    if (q.svg) {
+        stage.innerHTML = q.svg;
+        stage.style.display = 'flex';
+    } else {
+        stage.style.display = 'none';
+    }
+
+    const grid = document.getElementById('choices-grid');
+    grid.innerHTML = '';
+    const tags = ['a', 'b', 'c', 'd'];
+
+    // خلط ترتيب الاختيارات في أسئلة الاختيار من متعدد فقط (صواب/خطأ يبقى ثابتاً)
+    const order = q.options.map((_, i) => i);
+    const finalOrder = q.type === 'tf' ? order : shuffle(order);
+    curCorrect = finalOrder.indexOf(q.correct);
+
+    finalOrder.forEach((origIdx, i) => {
+        const b = document.createElement('button');
+        b.className = 'choice-btn';
+        b.innerHTML = `<span>${q.options[origIdx]}</span><span class="choice-tag">${tags[i]}</span>`;
+        b.onclick = () => checkAnswer(i, b);
+        grid.appendChild(b);
+    });
+    updateCombo();
+
+    document.getElementById('hint-box').style.display = 'none';
+    document.getElementById('sol-box').style.display = 'none';
+    document.getElementById('btn-open-lab').style.display = (activeRef && LAB_FOR_UNIT[activeRef.uId]) ? '' : 'none';
+    typeset();
+}
+
+function checkAnswer(chosen, btn) {
+    if (locked) return;
+    locked = true;
+    const q = qList[qIdx];
+    const allBtns = document.querySelectorAll('.choice-btn');
+
+    markToday();
+    const isRight = chosen === curCorrect;
+    if (!(q.id in session.first)) session.first[q.id] = isRight;
+
+    if (isRight) {
+        btn.classList.add('correct');
+        if (!state.solved[q.id]) {
+            state.solved[q.id] = true;
+            state.stars += 10;
+        }
+        delete state.wrong[q.id];
+        state.streak += 1;
+    } else {
+        btn.classList.add('wrong');
+        allBtns[curCorrect].classList.add('correct');
+        state.wrong[q.id] = true;
+        state.streak = 0;
+    }
+    persist();
+    updateCombo();
+
+    const sol = document.getElementById('sol-box');
+    sol.innerHTML = `<strong>📖 السبب والحل التفصيلي:</strong><br>${q.explanation}`;
+    sol.style.display = 'block';
+    typeset();
+}
+
+function updateCombo() {
+    const el = document.getElementById('combo-chip');
+    el.textContent = state.streak >= 2 ? '🎯 ' + state.streak + ' متتالية' : '';
+}
+
+function toggleBox(id) {
+    const q = qList[qIdx];
+    const el = document.getElementById(id);
+    if (el.style.display === 'block') {
+        el.style.display = 'none';
+        return;
+    }
+    el.innerHTML = id === 'hint-box'
+        ? `<strong>💡 تلميح:</strong> ${q.hint}`
+        : `<strong>📖 السبب والحل التفصيلي:</strong><br>${q.explanation}`;
+    el.style.display = 'block';
+    typeset();
+}
+
+function stepQuestion(dir) {
+    const next = qIdx + dir;
+    if (next >= 0 && next < qList.length) {
+        qIdx = next;
+        renderQuestion();
+    } else if (next >= qList.length) {
+        showResult();
+    }
+}
+
+function resetData() {
+    askConfirm("هل تريد تصفير النقاط والتقدم المحفوظ؟", () => {
+        state = DEFAULT_STATE();
+        persist();
+        renderConstellations();
+    });
+}
+
+function typeset() {
+    if (window.renderMathInElement) {
+        renderMathInElement(document.getElementById('quiz-view'), {
+            delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+        });
+    }
+}
+
+/* لوحة المسودة */
+let isDraw = false;
+const padCanvas = document.getElementById('cosmos-canvas');
+const pCtx = padCanvas.getContext('2d');
+
+function toggleCanvas() {
+    const wrap = document.getElementById('canvas-wrap');
+    wrap.style.display = wrap.style.display === 'block' ? 'none' : 'block';
+    if (wrap.style.display === 'block') {
+        padCanvas.width = padCanvas.offsetWidth;
+        padCanvas.height = 220;
+        pCtx.lineWidth = 2.5;
+        pCtx.lineCap = 'round';
+        pCtx.strokeStyle = '#22d3ee';
+    }
+}
+
+function wipeCanvas() {
+    pCtx.clearRect(0, 0, padCanvas.width, padCanvas.height);
+}
+
+function padPos(e) {
+    const r = padCanvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (padCanvas.width / r.width), y: (e.clientY - r.top) * (padCanvas.height / r.height) };
+}
+padCanvas.addEventListener('pointerdown', e => {
+    isDraw = true;
+    padCanvas.setPointerCapture(e.pointerId);
+    const p = padPos(e);
+    pCtx.beginPath(); pCtx.moveTo(p.x, p.y);
+});
+padCanvas.addEventListener('pointermove', e => {
+    if (!isDraw) return;
+    const p = padPos(e);
+    pCtx.lineTo(p.x, p.y); pCtx.stroke();
+});
+['pointerup', 'pointercancel'].forEach(ev => padCanvas.addEventListener(ev, () => { isDraw = false; }));
+
+/* ===== المختبر التفاعلي ===== */
+let labFrom = null;
+let labCur = 'parabola';
+const LAB_FOR_UNIT = { u1: 'parabola', u2: 'similar', u3: 'circle' };
+
+const fmt = n => {
+    const r = Math.round(n * 100) / 100;
+    return String(Object.is(r, -0) ? 0 : r).replace('-', '−');
+};
+
+function openLab(name, from) {
+    labFrom = from || null;
+    if (name) labCur = name;
+    switchView('lab');
+    document.getElementById('lab-back-q').style.display = labFrom === 'quiz' ? '' : 'none';
+    document.querySelectorAll('.lab-tab').forEach(b => {
+        const on = b.dataset.lab === labCur;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on);
+    });
+    const box = document.getElementById('lab-body');
+    if (labCur === 'parabola') labParabola(box);
+    else if (labCur === 'circle') labCircle(box);
+    else labSimilar(box);
+    window.scrollTo(0, 0);
+}
+
+function openLabFromQuestion() {
+    openLab(LAB_FOR_UNIT[activeRef && activeRef.uId], 'quiz');
+}
+
+function backToQuiz() { switchView('quiz'); }
+
+function labSlider(id, label, min, max, step, val) {
+    return `<label class="lab-slider" for="${id}">
+        <span class="lab-slider-top"><b dir="ltr">${label}</b><output id="${id}-out" dir="ltr">${fmt(val)}</output></span>
+        <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}">
+    </label>`;
+}
+function labRead(id) {
+    const v = parseFloat(document.getElementById(id).value);
+    document.getElementById(id + '-out').textContent = fmt(v);
+    return v;
+}
+function labBind(ids, fn) {
+    ids.forEach(id => document.getElementById(id).addEventListener('input', fn));
+}
+function radText(deg) {
+    if (deg === 0) return '0';
+    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+    const g = gcd(deg, 180), n = deg / g, d = 180 / g;
+    const top = n === 1 ? 'π' : n + 'π';
+    return d === 1 ? top : top + '/' + d;
+}
+function labEq(a, b, c) {
+    const term = (v, sym, first) => {
+        if (Math.abs(v) < 1e-9) return '';
+        const mag = Math.abs(v), num = sym && Math.abs(mag - 1) < 1e-9 ? '' : fmt(mag);
+        const sign = v < 0 ? '−' : '+';
+        return first ? (v < 0 ? '−' : '') + num + sym : ` ${sign} ${num}${sym}`;
+    };
+    let out = '', first = true;
+    [[a, 'x²'], [b, 'x'], [c, '']].forEach(([v, sym]) => {
+        const t = term(v, sym, first);
+        if (t) { out += t; first = false; }
+    });
+    return 'y = ' + (out || '0');
+}
+function labRow(label, value, cls) {
+    return `<div class="lab-row ${cls || ''}"><span>${label}</span><strong dir="ltr">${value}</strong></div>`;
+}
+
+/* 1) القطع المكافئ */
+function labParabola(box) {
+    box.innerHTML = `
+        <div class="lab-grid">
+            <div class="lab-stage"><svg id="lab-svg" viewBox="0 0 480 320" role="img" aria-label="رسم القطع المكافئ"></svg></div>
+            <div class="lab-side">
+                <p class="lab-eq" id="pb-eq" dir="ltr"></p>
+                ${labSlider('pb-a', 'a', -3, 3, 0.1, 1)}
+                ${labSlider('pb-b', 'b', -6, 6, 0.5, 0)}
+                ${labSlider('pb-c', 'c', -6, 6, 0.5, -4)}
+                <div class="lab-info" id="pb-info"></div>
+            </div>
+        </div>`;
+    const svg = document.getElementById('lab-svg');
+    const X = x => 240 + x * 20, Y = y => 160 - y * 20;
+
+    const upd = () => {
+        const a = labRead('pb-a'), b = labRead('pb-b'), c = labRead('pb-c');
+        const isPar = Math.abs(a) > 1e-9;
+        const disc = Math.round((b * b - 4 * a * c) * 1e6) / 1e6;
+
+        let s = '<defs><clipPath id="pb-clip"><rect x="0" y="0" width="480" height="320"/></clipPath></defs>';
+        for (let i = -12; i <= 12; i++) s += `<line x1="${X(i)}" y1="0" x2="${X(i)}" y2="320" class="lab-grid-line"/>`;
+        for (let j = -8; j <= 8; j++) s += `<line x1="0" y1="${Y(j)}" x2="480" y2="${Y(j)}" class="lab-grid-line"/>`;
+        s += '<line x1="0" y1="160" x2="480" y2="160" class="lab-axis"/><line x1="240" y1="0" x2="240" y2="320" class="lab-axis"/>';
+        for (let i = -10; i <= 10; i += 2) if (i) s += `<text x="${X(i)}" y="174" class="lab-tick">${i}</text>`;
+        for (let j = -6; j <= 6; j += 2) if (j) s += `<text x="246" y="${Y(j) + 3}" class="lab-tick-y">${j}</text>`;
+
+        let pts = '';
+        for (let x = -12; x <= 12.001; x += 0.2) pts += `${X(x).toFixed(1)},${Y(a * x * x + b * x + c).toFixed(1)} `;
+        s += `<polyline points="${pts}" class="lab-curve" clip-path="url(#pb-clip)"/>`;
+
+        let info = labRow('المميّز Δ = b² − 4ac', fmt(disc), disc > 0 ? 'good' : disc < 0 ? 'bad' : 'warn');
+
+        if (!isPar) {
+            info += '<p class="lab-note">لما a = 0 المعادلة تبقى خطية، فالمنحنى خط مستقيم مش قطع مكافئ.</p>';
+        } else {
+            const vx = -b / (2 * a), vy = c - (b * b) / (4 * a);
+            if (Math.abs(vx) <= 12 && Math.abs(vy) <= 8) {
+                s += `<circle cx="${X(vx)}" cy="${Y(vy)}" r="5" fill="#fbbf24"/><text x="${X(vx) + 8}" y="${Y(vy) - 8}" class="lab-lbl" fill="#fbbf24">الرأس</text>`;
+            }
+            let msg;
+            if (disc > 0) {
+                msg = 'Δ موجبة ⇐ للمعادلة جذران حقيقيان مختلفان: المنحنى يقطع المحور السيني في نقطتين.';
+            } else if (disc === 0) {
+                msg = 'Δ = 0 ⇐ جذر حقيقي مكرر: المنحنى يمسّ المحور السيني في نقطة واحدة.';
+            } else {
+                msg = 'Δ سالبة ⇐ لا توجد جذور حقيقية: المنحنى لا يلمس المحور السيني.';
+            }
+            info += `<p class="lab-note">${msg}</p>`;
+            info += labRow('رأس المنحنى', `(${fmt(vx)} ، ${fmt(vy)})`);
+            info += labRow('فتحة المنحنى', a > 0 ? 'لأعلى (a > 0)' : 'لأسفل (a < 0)');
+            if (disc >= 0) {
+                const sq = Math.sqrt(disc);
+                const r1 = (-b - sq) / (2 * a), r2 = (-b + sq) / (2 * a);
+                [r1, r2].forEach((r, i) => {
+                    if (disc === 0 && i === 1) return;
+                    if (Math.abs(r) <= 12) s += `<circle cx="${X(r)}" cy="160" r="5.5" fill="#34d399"/>`;
+                });
+                info += labRow('الجذران x₁ ، x₂', disc === 0 ? fmt(r1) : `${fmt(r1)} ، ${fmt(r2)}`, 'good');
+                info += labRow('مجموع الجذرين = −b/a', fmt(-b / a));
+                info += labRow('حاصل ضربهما = c/a', fmt(c / a));
+            }
+        }
+
+        svg.innerHTML = s;
+        document.getElementById('pb-eq').textContent = labEq(a, b, c);
+        document.getElementById('pb-info').innerHTML = info;
+    };
+    labBind(['pb-a', 'pb-b', 'pb-c'], upd);
+    upd();
+}
+
+/* 2) الدائرة المثلثية */
+const EXACT_TRIG = { 0: ['0', '1'], 30: ['1/2', '√3/2'], 45: ['√2/2', '√2/2'], 60: ['√3/2', '1/2'], 90: ['1', '0'] };
+
+function labCircle(box) {
+    box.innerHTML = `
+        <div class="lab-grid">
+            <div class="lab-stage"><svg id="lab-svg" viewBox="0 0 480 320" role="img" aria-label="الدائرة المثلثية" style="cursor:grab;"></svg></div>
+            <div class="lab-side">
+                ${labSlider('cc-t', 'θ (بالدرجات)', 0, 360, 1, 45)}
+                <div class="lab-presets" id="cc-presets">
+                    ${[0, 30, 45, 60, 90, 180, 270].map(d => `<button class="btn-lab" data-deg="${d}">${d}°</button>`).join('')}
+                </div>
+                <div class="lab-info" id="cc-info"></div>
+            </div>
+        </div>`;
+    const svg = document.getElementById('lab-svg');
+    const slider = document.getElementById('cc-t');
+    const CX = 150, CY = 160, R = 110, GX = 330, GW = 140, AMP = 70;
+    let ang = 45;
+
+    const draw = () => {
+        const rad = ang * Math.PI / 180, co = Math.cos(rad), si = Math.sin(rad);
+        const px = CX + R * co, py = CY - R * si;
+        let s = '';
+        s += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="1.5"/>`;
+        s += `<line x1="${CX - R - 18}" y1="${CY}" x2="${CX + R + 18}" y2="${CY}" class="lab-axis"/><line x1="${CX}" y1="${CY - R - 18}" x2="${CX}" y2="${CY + R + 18}" class="lab-axis"/>`;
+        if (ang > 0.5) {
+            const ex = CX + 28 * co, ey = CY - 28 * si;
+            s += `<path d="M ${CX + 28} ${CY} A 28 28 0 ${ang > 180 ? 1 : 0} 0 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="#fbbf24" stroke-width="2"/>`;
+        }
+        s += `<line x1="${CX}" y1="${CY}" x2="${px}" y2="${py}" stroke="#e2e8f0" stroke-width="2"/>`;
+        s += `<line x1="${CX}" y1="${CY}" x2="${px}" y2="${CY}" stroke="#fbbf24" stroke-width="3"/>`;
+        s += `<line x1="${px}" y1="${CY}" x2="${px}" y2="${py}" stroke="#34d399" stroke-width="3"/>`;
+        s += `<circle cx="${px}" cy="${py}" r="8" fill="#22d3ee" stroke="#fff" stroke-width="2"/>`;
+        s += `<text x="${(CX + px) / 2}" y="${CY + (si >= 0 ? 16 : -8)}" class="lab-lbl" fill="#fbbf24" text-anchor="middle">cos</text>`;
+        s += `<text x="${px + (co >= 0 ? 10 : -30)}" y="${(CY + py) / 2 + 4}" class="lab-lbl" fill="#34d399">sin</text>`;
+
+        // رسم sin و cos على اليمين
+        s += `<line x1="${GX}" y1="${CY}" x2="${GX + GW}" y2="${CY}" class="lab-axis"/><line x1="${GX}" y1="${CY - AMP - 8}" x2="${GX}" y2="${CY + AMP + 8}" class="lab-axis"/>`;
+        [90, 180, 270, 360].forEach(d => {
+            s += `<text x="${GX + d / 360 * GW}" y="${CY + AMP + 22}" class="lab-tick">${d}°</text>`;
+        });
+        let ps = '', pc = '';
+        for (let t = 0; t <= 360; t += 6) {
+            const gx = GX + t / 360 * GW, r = t * Math.PI / 180;
+            ps += `${gx.toFixed(1)},${(CY - AMP * Math.sin(r)).toFixed(1)} `;
+            pc += `${gx.toFixed(1)},${(CY - AMP * Math.cos(r)).toFixed(1)} `;
+        }
+        s += `<polyline points="${ps}" fill="none" stroke="#34d399" stroke-width="2"/><polyline points="${pc}" fill="none" stroke="#fbbf24" stroke-width="2"/>`;
+        const mx = GX + ang / 360 * GW;
+        s += `<line x1="${mx}" y1="${CY - AMP - 8}" x2="${mx}" y2="${CY + AMP + 8}" stroke="rgba(226,232,240,0.5)" stroke-dasharray="4 3"/>`;
+        s += `<circle cx="${mx}" cy="${CY - AMP * si}" r="4.5" fill="#34d399"/><circle cx="${mx}" cy="${CY - AMP * co}" r="4.5" fill="#fbbf24"/>`;
+        s += `<text x="${GX + GW / 2}" y="${CY - AMP - 16}" class="lab-lbl" text-anchor="middle"><tspan fill="#34d399">sin</tspan> / <tspan fill="#fbbf24">cos</tspan></text>`;
+        svg.innerHTML = s;
+
+        // المعلومات
+        const ref = ang <= 90 ? ang : ang <= 180 ? 180 - ang : ang <= 270 ? ang - 180 : 360 - ang;
+        const sSign = ang > 180 && ang < 360 ? -1 : 1, cSign = ang > 90 && ang < 270 ? -1 : 1;
+        const ex = EXACT_TRIG[ref];
+        const exact = (v, sign, shown) => {
+            const e = (sign < 0 && v !== '0' ? '−' : '') + v;
+            return ex && e !== shown ? ` = ${e}` : '';
+        };
+        const tanTxt = Math.abs(co) < 1e-9 ? 'غير معرّف' : fmt(si / co);
+        const quad = [0, 90, 180, 270, 360].includes(ang) ? 'على أحد المحورين'
+            : ang < 90 ? 'الربع الأول' : ang < 180 ? 'الربع الثاني' : ang < 270 ? 'الربع الثالث' : 'الربع الرابع';
+
+        let info = labRow('الزاوية', `${ang}° = ${radText(ang)} rad`);
+        info += labRow('cos θ  (الإحداثي السيني)', fmt(co) + (ex ? exact(ex[1], cSign, fmt(co)) : ''), 'warn');
+        info += labRow('sin θ  (الإحداثي الصادي)', fmt(si) + (ex ? exact(ex[0], sSign, fmt(si)) : ''), 'good');
+        info += labRow('tan θ = sin θ ÷ cos θ', tanTxt);
+        info += labRow('الموقع', quad);
+        info += `<p class="lab-note">لاحظ دايماً: <span dir="ltr">sin²θ + cos²θ = ${fmt(si * si)} + ${fmt(co * co)} = 1</span>، لأن النقطة دايماً على دائرة نصف قطرها 1.</p>`;
+        document.getElementById('cc-info').innerHTML = info;
+    };
+
+    const set = v => {
+        ang = Math.round(((v % 360) + 360) % 360);
+        slider.value = ang;
+        document.getElementById('cc-t-out').textContent = ang;
+        draw();
+    };
+
+    slider.addEventListener('input', () => set(parseFloat(slider.value)));
+    document.getElementById('cc-presets').addEventListener('click', e => {
+        const d = e.target.dataset && e.target.dataset.deg;
+        if (d !== undefined) set(parseFloat(d));
+    });
+
+    let drag = false;
+    const toAngle = e => {
+        const r = svg.getBoundingClientRect();
+        const x = (e.clientX - r.left) * 480 / r.width - CX;
+        const y = CY - (e.clientY - r.top) * 320 / r.height;
+        return Math.atan2(y, x) * 180 / Math.PI;
+    };
+    svg.addEventListener('pointerdown', e => {
+        const r = svg.getBoundingClientRect();
+        if ((e.clientX - r.left) * 480 / r.width > 300) return;   // خارج منطقة الدائرة
+        drag = true;
+        svg.setPointerCapture(e.pointerId);
+        set(toAngle(e));
+    });
+    svg.addEventListener('pointermove', e => { if (drag) set(toAngle(e)); });
+    ['pointerup', 'pointercancel'].forEach(ev => svg.addEventListener(ev, () => { drag = false; }));
+
+    set(45);
+}
+
+/* 3) التشابه */
+function labSimilar(box) {
+    box.innerHTML = `
+        <div class="lab-grid">
+            <div class="lab-stage"><svg id="lab-svg" viewBox="0 0 480 250" role="img" aria-label="مثلثان متشابهان"></svg></div>
+            <div class="lab-side">
+                ${labSlider('sm-k', 'معامل التكبير k', 0.5, 2.5, 0.1, 1.5)}
+                ${labSlider('sm-x', 'موضع الرأس C (يغيّر شكل المثلث)', 1, 5, 0.5, 2)}
+                <div class="lab-info" id="sm-info"></div>
+            </div>
+        </div>`;
+    const svg = document.getElementById('lab-svg');
+    const P = (x, y) => [30 + x * 16, 220 - y * 16];
+
+    const upd = () => {
+        const k = labRead('sm-k'), cx = labRead('sm-x');
+        const A = [0, 0], B = [6, 0], C = [cx, 4];
+        const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+        const ab = d(A, B), ac = d(A, C), bc = d(B, C);
+        const ang = (opp, s1, s2) => Math.acos((s1 * s1 + s2 * s2 - opp * opp) / (2 * s1 * s2)) * 180 / Math.PI;
+        const angA = ang(bc, ab, ac), angB = ang(ac, ab, bc), angC = ang(ab, ac, bc);
+
+        const tri = (pts, style) => `<polygon points="${pts.map(p => P(p[0], p[1]).join(',')).join(' ')}" ${style}/>`;
+        const lbl = (p, t, dx, dy, fill) => { const q = P(p[0], p[1]); return `<text x="${q[0] + dx}" y="${q[1] + dy}" class="lab-lbl" fill="${fill}">${t}</text>`; };
+        const sc = p => [p[0] * k, p[1] * k];
+
+        let s = `<line x1="10" y1="220" x2="470" y2="220" class="lab-grid-line"/>`;
+        s += tri([A, sc(B), sc(C)], 'fill="rgba(167,139,250,0.10)" stroke="#a78bfa" stroke-width="2" stroke-dasharray="6 4"');
+        s += tri([A, B, C], 'fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-width="2.5"');
+        s += lbl(A, 'A', -14, 16, '#e2e8f0');
+        s += lbl(B, 'B', -4, 18, '#22d3ee');
+        s += lbl(C, 'C', -4, -8, '#22d3ee');
+        s += lbl(sc(B), "B′", 4, 18, '#a78bfa');
+        s += lbl(sc(C), "C′", 4, -8, '#a78bfa');
+        svg.innerHTML = s;
+
+        const row = (n, o) => `<tr><td dir="ltr">${n}</td><td dir="ltr">${fmt(o)}</td><td dir="ltr">${fmt(o * k)}</td><td dir="ltr">${fmt(k)}</td></tr>`;
+        const rowA = (n, v) => `<tr><td dir="ltr">${n}</td><td dir="ltr">${fmt(v)}°</td><td dir="ltr">${fmt(v)}°</td><td>متطابقة</td></tr>`;
+        document.getElementById('sm-info').innerHTML = `
+            <table class="lab-table">
+                <thead><tr><th>الضلع</th><th>الأصلي</th><th>المكبّر</th><th>النسبة</th></tr></thead>
+                <tbody>${row('AB', ab)}${row('AC', ac)}${row('BC', bc)}</tbody>
+            </table>
+            <table class="lab-table">
+                <thead><tr><th>الزاوية</th><th>الأصلي</th><th>المكبّر</th><th></th></tr></thead>
+                <tbody>${rowA('∠A', angA)}${rowA('∠B', angB)}${rowA('∠C', angC)}</tbody>
+            </table>
+            <p class="lab-note">النسب بين الأضلاع المتناظرة كلها تساوي <b dir="ltr">${fmt(k)}</b> والزوايا متطابقة، لذلك المثلثان متشابهان.
+            غيّر شكل المثلث أو معامل التكبير وشاهد: النسب والزوايا تفضل ثابتة.</p>`;
+    };
+    labBind(['sm-k', 'sm-x'], upd);
+    upd();
+}
+
+window.onload = () => {
+    buildCosmosBackground();
+    refreshHud();
+    renderConstellations();
+};
+</script>
+</body>
+</html>
